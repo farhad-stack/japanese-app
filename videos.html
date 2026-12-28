@@ -292,10 +292,10 @@
         <div class="chips" id="wordChips"></div>
         <div id="wordInspector" class="word-modal hidden">
           <div>
-            <strong id="inspWord" style="font-size:1.2rem;"></strong>
-            <span id="inspKana" style="color:#93c5fd;margin-left:6px;font-size:0.95rem;"></span>
-            <span id="inspRo" style="color:var(--accent);margin-left:8px;"></span>
-            <div id="inspMean" style="color:#cbd5e1;font-size:0.9rem;margin-top:3px;"></div>
+            <strong id="inspWord" style="font-size:1.25rem;"></strong>
+            <span id="inspKana" style="color:#93c5fd;margin-left:6px;font-size:0.98rem;"></span>
+            <span id="inspRo" style="color:var(--accent);margin-left:8px;font-weight:700;"></span>
+            <div id="inspMean" style="color:#cbd5e1;font-size:0.95rem;margin-top:4px;"></div>
           </div>
           <div style="display:flex;gap:6px;">
             <button class="btn" onclick="speakWord()">🔊 Listen</button>
@@ -418,7 +418,6 @@
     }
   ];
 
-  // Instant Built-In Dictionary (zero network delay for core particles & N5 words)
   const INSTANT_DICT = {
     "は": { kana: "は", en: "topic marker particle (wa)" },
     "が": { kana: "が", en: "subject marker particle" },
@@ -452,7 +451,7 @@
     "葉っぱ": { kana: "はっぱ", en: "leaf / leaves" },
     "緑色": { kana: "みどりいろ", en: "green color" },
     "天気": { kana: "てんき", en: "weather" },
-    "良い": { kana: "よい / いい", en: "good / nice" },
+    "良い": { kana: "よい", en: "good / nice" },
     "いい": { kana: "いい", en: "good / nice" },
     "雲": { kana: "くも", en: "cloud" },
     "木": { kana: "き", en: "tree / wood" },
@@ -463,8 +462,8 @@
     "水": { kana: "みず", en: "water" },
     "本": { kana: "ほん", en: "book" },
     "人": { kana: "ひと", en: "person" },
-    "日": { kana: "ひ / にち", en: "day / sun" },
-    "月": { kana: "つき / げつ", en: "moon / month" },
+    "日": { kana: "ひ", en: "day / sun" },
+    "月": { kana: "つき", en: "moon / month" },
     "山": { kana: "やま", en: "mountain" },
     "川": { kana: "かわ", en: "river" },
     "学校": { kana: "がっこう", en: "school" },
@@ -502,6 +501,10 @@
     "ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o","ゃ":"ya","ゅ":"yu","ょ":"yo",
     "。":".","、":",","？":"?","！":"!","・":" "
   };
+
+  function hasKanji(str) {
+    return /[\u4E00-\u9FAF]/.test(str || "");
+  }
 
   function toRomaji(text) {
     if (!text) return "";
@@ -901,41 +904,46 @@
     words.forEach(w => {
       let chip = document.createElement("div");
       chip.className = "chip";
-      chip.innerHTML = `<span class="chip-jp">${w}</span><span class="chip-ro">${toRomaji(w)}</span>`;
-      chip.onclick = () => inspectWord(w);
+      let cached = wordCache[w] || (INSTANT_DICT[w] ? { kana: INSTANT_DICT[w].kana, ro: toRomaji(INSTANT_DICT[w].kana) } : null);
+      let subLabel = cached ? cached.ro : (hasKanji(w) ? "tap for reading" : toRomaji(w));
+      chip.innerHTML = `<span class="chip-jp">${w}</span><span class="chip-ro">${subLabel}</span>`;
+      chip.onclick = () => inspectWord(w, chip);
       container.appendChild(chip);
     });
   }
 
-  function showInspectedResult(obj) {
+  function showInspectedResult(obj, chipEl) {
     inspectedWordObj = obj;
     document.getElementById("inspWord").textContent = obj.jp;
-    document.getElementById("inspKana").textContent = obj.kana && obj.kana !== obj.jp ? `(${obj.kana})` : "";
+    document.getElementById("inspKana").textContent = (obj.kana && obj.kana !== obj.jp) ? `【${obj.kana}】` : "";
     document.getElementById("inspRo").textContent = obj.ro;
     document.getElementById("inspMean").textContent = obj.en;
+    if (chipEl) {
+      let roSpan = chipEl.querySelector(".chip-ro");
+      if (roSpan && obj.ro) roSpan.textContent = obj.ro;
+    }
   }
 
-  // CORS-Safe Multi-Source Dictionary Lookup (Local + Saved Words -> Jisho Proxy -> MyMemory)
-  async function inspectWord(word) {
+  async function inspectWord(word, chipEl) {
     let box = document.getElementById("wordInspector");
     box.classList.remove("hidden");
     document.getElementById("inspWord").textContent = word;
     document.getElementById("inspKana").textContent = "";
-    document.getElementById("inspRo").textContent = toRomaji(word);
-    document.getElementById("inspMean").textContent = "Looking up meaning...";
+    document.getElementById("inspRo").textContent = hasKanji(word) ? "" : toRomaji(word);
+    document.getElementById("inspMean").textContent = "Looking up Hiragana, Romaji & English...";
 
     // 1. Check session cache
     if (wordCache[word]) {
-      showInspectedResult(wordCache[word]);
+      showInspectedResult(wordCache[word], chipEl);
       return;
     }
 
     // 2. Check built-in instant dictionary
     if (INSTANT_DICT[word]) {
       let entry = INSTANT_DICT[word];
-      let resObj = { jp: word, kana: entry.kana, ro: toRomaji(entry.kana.split("/")[0].trim()), en: entry.en };
+      let resObj = { jp: word, kana: entry.kana, ro: toRomaji(entry.kana), en: entry.en };
       wordCache[word] = resObj;
-      showInspectedResult(resObj);
+      showInspectedResult(resObj, chipEl);
       return;
     }
 
@@ -944,19 +952,21 @@
       let saved = JSON.parse(localStorage.getItem("kikujp_words") || "[]");
       let foundSaved = saved.find(item => item.jp === word || item.kana === word);
       if (foundSaved) {
-        let resObj = { jp: word, kana: foundSaved.kana || word, ro: foundSaved.ro || toRomaji(word), en: foundSaved.en };
+        let kanaVal = foundSaved.kana || word;
+        let resObj = { jp: word, kana: kanaVal, ro: foundSaved.ro || toRomaji(kanaVal), en: foundSaved.en };
         wordCache[word] = resObj;
-        showInspectedResult(resObj);
+        showInspectedResult(resObj, chipEl);
         return;
       }
     } catch (e) {}
 
-    // 4. Try Jisho.org via CORS-enabled AllOrigins proxy
+    // 4. Query Jisho.org API via CORS proxy for exact Hiragana reading + Romaji + English meaning
     try {
       let controller = new AbortController();
-      let timer = setTimeout(() => controller.abort(), 4500);
-      let targetUrl = "https://jisho.org" + encodeURIComponent(word);
-      let res = await fetch("https://allorigins.win" + encodeURIComponent(targetUrl), { signal: controller.signal });
+      let timer = setTimeout(() => controller.abort(), 5000);
+      let jishoApi = "https://jisho.org" + encodeURIComponent(word);
+      let proxyUrl = "https://allorigins.win" + encodeURIComponent(jishoApi);
+      let res = await fetch(proxyUrl, { signal: controller.signal });
       clearTimeout(timer);
       let wrapper = await res.json();
       if (wrapper && wrapper.contents) {
@@ -967,17 +977,18 @@
           let defs = (top.senses && top.senses[0] && top.senses[0].english_definitions)
             ? top.senses[0].english_definitions.slice(0, 3).join("; ")
             : "";
+          let romaji = hasKanji(reading) ? "" : toRomaji(reading);
           if (defs) {
-            let resObj = { jp: word, kana: reading, ro: toRomaji(reading), en: defs };
+            let resObj = { jp: word, kana: reading, ro: romaji, en: defs };
             wordCache[word] = resObj;
-            showInspectedResult(resObj);
+            showInspectedResult(resObj, chipEl);
             return;
           }
         }
       }
     } catch (e) {}
 
-    // 5. Fallback to CORS-native MyMemory Translation API
+    // 5. Fallback to MyMemory Translation API for English meaning
     try {
       let controller = new AbortController();
       let timer = setTimeout(() => controller.abort(), 4500);
@@ -986,15 +997,20 @@
       let data = await res.json();
       if (data && data.responseData && data.responseData.translatedText) {
         let translated = data.responseData.translatedText.trim();
-        let resObj = { jp: word, kana: word, ro: toRomaji(word), en: translated };
+        let romaji = hasKanji(word) ? "" : toRomaji(word);
+        let resObj = { jp: word, kana: word, ro: romaji, en: translated };
         wordCache[word] = resObj;
-        showInspectedResult(resObj);
+        showInspectedResult(resObj, chipEl);
         return;
       }
     } catch (e) {}
 
-    // 6. Final fallback if device has no internet connection
-    showInspectedResult({ jp: word, kana: word, ro: toRomaji(word), en: "No connection — tap + Save to study later" });
+    showInspectedResult({
+      jp: word,
+      kana: word,
+      ro: hasKanji(word) ? "" : toRomaji(word),
+      en: "Tap + Save to study in Words tab"
+    }, chipEl);
   }
 
   function saveCurrentWord() {
