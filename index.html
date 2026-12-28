@@ -300,8 +300,10 @@
   </div>
 </div>
 
-<!-- CONNECT EXTERNAL SYLLABUS DATA FILE -->
+<!-- CONNECT ALL 3 SYLLABUS DATA FILES -->
 <script src="vocab-data.js"></script>
+<script src="vocab-data-2.js"></script>
+<script src="vocab-data-3.js"></script>
 
 <script>
   const KANA_MAP = {
@@ -338,139 +340,16 @@
     return out;
   }
 
-  // Fallback Lessons 9-25 until added to vocab-data.js
-  const FALLBACK_LESSONS = [
-    { num: 9, title: "Likes, Ability & Reasons", grammar: "Object が 好きです / 上手です / 分かります. Use から for 'because'.", words: [
-      { jp: "分かります", kana: "わかります", en: "understand" }, { jp: "あります", kana: "あります", en: "have / exist (things)" },
-      { jp: "好き", kana: "すき", en: "like" }, { jp: "嫌い", kana: "きらい", en: "dislike" },
-      { jp: "上手", kana: "じょうず", en: "skillful / good at" }, { jp: "下手", kana: "へた", en: "unskillful / poor at" },
-      { jp: "料理", kana: "りょうり", en: "cooking / dish" }, { jp: "音楽", kana: "おんがく", en: "music" }
-    ]},
-    { num: 10, title: "Existence & Locations", grammar: "います for living things; あります for non-living things. Place に Noun が あります/います.", words: [
-      { jp: "います", kana: "います", en: "exist (living)" }, { jp: "男の人", kana: "おとこのひと", en: "man" },
-      { jp: "女の人", kana: "おんなのひと", en: "woman" }, { jp: "犬", kana: "いぬ", en: "dog" },
-      { jp: "猫", kana: "ねこ", en: "cat" }, { jp: "木", kana: "き", en: "tree" },
-      { jp: "上", kana: "うえ", en: "on / above" }, { jp: "下", kana: "した", en: "under / below" }
-    ]},
-    { num: 11, title: "Counters & Duration", grammar: "一つ、二つ、三つ... for general objects; 一人、二人 for people.", words: [
-      { jp: "一つ", kana: "ひとつ", en: "one (thing)" }, { jp: "二つ", kana: "ふたつ", en: "two (things)" },
-      { jp: "一人", kana: "ひとり", en: "one person" }, { jp: "二人", kana: "ふたり", en: "two people" },
-      { jp: "りんご", kana: "りんご", en: "apple" }, { jp: "みかん", kana: "みかん", en: "mandarin orange" },
-      { jp: "時間", kana: "じかん", en: "hour(s)" }, { jp: "週間", kana: "しゅうかん", en: "week(s)" }
-    ]},
-    { num: 12, title: "Past Tense & Comparisons", grammar: "い-adj past: 〜かったです. A は B より Adj です (A is more Adj than B).", words: [
-      { jp: "簡単", kana: "かんたん", en: "easy / simple" }, { jp: "近い", kana: "ちかい", en: "near / close" },
-      { jp: "遠い", kana: "とおい", en: "far" }, { jp: "速い", kana: "はやい", en: "fast / early" },
-      { jp: "遅い", kana: "おそい", en: "slow / late" }, { jp: "多い", kana: "おおい", en: "many / much" },
-      { jp: "少ない", kana: "すくない", en: "few / little" }, { jp: "天気", kana: "てんき", en: "weather" }
-    ]},
-    { num: 13, title: "Desires & Purpose", grammar: "Noun が 欲しいです (want Noun). Verb-stem + たいです (want to do Verb).", words: [
-      { jp: "遊びます", kana: "あそびます", en: "play / hang out" }, { jp: "泳ぎます", kana: "およぎます", en: "swim" },
-      { jp: "迎えます", kana: "むかえます", en: "go to meet / pick up" }, { jp: "疲れます", kana: "つかれます", en: "get tired" },
-      { jp: "結婚します", kana: "けっこんします", en: "get married" }, { jp: "買い物します", kana: "かいものします", en: "shop" },
-      { jp: "欲しい", kana: "ほしい", en: "want (something)" }, { jp: "喉が渇きます", kana: "のどがかわきます", en: "get thirsty" }
-    ]},
-    { num: 14, title: "て-Form Requests & Actions", grammar: "Verb て-form + ください (Please do ~). Verb て-form + います (Doing ~ right now).", words: [
-      { jp: "つけます", kana: "つけます", en: "turn on" }, { jp: "消します", kana: "けします", en: "turn off / erase" },
-      { jp: "開けます", kana: "あけます", en: "open" }, { jp: "閉めます", kana: "しめます", en: "close" },
-      { jp: "急ぎます", kana: "いそぎます", en: "hurry" }, { jp: "待ちます", kana: "まちます", en: "wait" },
-      { jp: "持ちます", kana: "もちます", en: "hold / carry" }, { jp: "手伝います", kana: "てつだいます", en: "help" }
-    ]},
-    { num: 15, title: "Permission & Prohibition", grammar: "て-form + もいいですか (May I ~?). て-form + はいけません (Must not ~).", words: [
-      { jp: "立ちます", kana: "たちます", en: "stand up" }, { jp: "座ります", kana: "すわります", en: "sit down" },
-      { jp: "使います", kana: "つかいます", en: "use" }, { jp: "置きます", kana: "おきます", en: "put / place" },
-      { jp: "作ります", kana: "つくります", en: "make / produce" }, { jp: "売ります", kana: "うります", en: "sell" },
-      { jp: "知ります", kana: "しります", en: "get to know" }, { jp: "住みます", kana: "すみます", en: "live / reside" }
-    ]},
-    { num: 16, title: "Connecting Actions", grammar: "Verb1 て-form, Verb2. Verb1 て-form から, Verb2.", words: [
-      { jp: "乗ります", kana: "のります", en: "ride / get on" }, { jp: "降ります", kana: "おります", en: "get off" },
-      { jp: "乗り換えます", kana: "のりかえます", en: "transfer (trains)" }, { jp: "浴びます", kana: "あびます", en: "take (a shower)" },
-      { jp: "入れます", kana: "いれます", en: "put in / insert" }, { jp: "出します", kana: "だします", en: "take out / submit" },
-      { jp: "若い", kana: "わかい", en: "young" }, { jp: "長い", kana: "ながい", en: "long" }
-    ]},
-    { num: 17, title: "ない-Form & Obligation", grammar: "ない-form + でください (Please don't ~). なければなりません (Must do ~).", words: [
-      { jp: "覚えます", kana: "おぼえます", en: "memorize / remember" }, { jp: "忘れます", kana: "わすれます", en: "forget" },
-      { jp: "なくします", kana: "なくします", en: "lose (an item)" }, { jp: "払います", kana: "はらいます", en: "pay" },
-      { jp: "返します", kana: "かえします", en: "give back / return" }, { jp: "脱ぎます", kana: "ぬぎます", en: "take off (clothes)" },
-      { jp: "薬", kana: "くすり", en: "medicine" }, { jp: "大切", kana: "たいせつ", en: "important / precious" }
-    ]},
-    { num: 18, title: "Dictionary Form & Hobbies", grammar: "Dictionary-form + ことができます (Can do ~). 趣味は 〜ことです.", words: [
-      { jp: "できます", kana: "できます", en: "can / be able to" }, { jp: "洗います", kana: "あらいます", en: "wash" },
-      { jp: "弾きます", kana: "ひきます", en: "play (piano/guitar)" }, { jp: "歌います", kana: "うたいます", en: "sing" },
-      { jp: "集めます", kana: "あつめます", en: "collect" }, { jp: "捨てます", kana: "すてます", en: "throw away" },
-      { jp: "運転します", kana: "うんてんします", en: "drive" }, { jp: "趣味", kana: "しゅみ", en: "hobby" }
-    ]},
-    { num: 19, title: "た-Form & Experiences", grammar: "た-form + ことがあります (Have the experience of ~). 〜たり、〜たりします.", words: [
-      { jp: "登ります", kana: "のぼります", en: "climb" }, { jp: "泊まります", kana: "とまります", en: "stay (at a hotel)" },
-      { jp: "掃除します", kana: "そうじします", en: "clean" }, { jp: "洗濯します", kana: "せんたくします", en: "do laundry" },
-      { jp: "なります", kana: "なります", en: "become" }, { jp: "眠い", kana: "ねむい", en: "sleepy" },
-      { jp: "強い", kana: "つよい", en: "strong" }, { jp: "弱い", kana: "よわい", en: "weak" }
-    ]},
-    { num: 20, title: "Plain Style (Casual Speech)", grammar: "Drop です/ます to speak casually with friends.", words: [
-      { jp: "要ります", kana: "いります", en: "need / require" }, { jp: "調べます", kana: "しらべます", en: "check / investigate" },
-      { jp: "修理します", kana: "しゅうりします", en: "repair" }, { jp: "僕", kana: "ぼく", en: "I (casual male)" },
-      { jp: "君", kana: "きみ", en: "you (casual)" }, { jp: "言葉", kana: "ことば", en: "word / language" },
-      { jp: "着物", kana: "きもの", en: "kimono" }, { jp: "初め", kana: "はじめ", en: "beginning" }
-    ]},
-    { num: 21, title: "Opinions & Quoting", grammar: "Plain-form + と思います (I think that ~). Plain-form + と言いました.", words: [
-      { jp: "思います", kana: "おもいます", en: "think" }, { jp: "言います", kana: "いいます", en: "say" },
-      { jp: "勝ちます", kana: "かちます", en: "win" }, { jp: "負けます", kana: "まけます", en: "lose (a game)" },
-      { jp: "役に立ちます", kana: "やくにたちます", en: "be useful" }, { jp: "動きます", kana: "うごきます", en: "move / work" },
-      { jp: "世界", kana: "せかい", en: "world" }, { jp: "夢", kana: "ゆめ", en: "dream" }
-    ]},
-    { num: 22, title: "Noun Modification", grammar: "Place a plain-form clause directly before a noun: 私が撮った写真.", words: [
-      { jp: "着ます", kana: "きます", en: "wear (shirt/jacket)" }, { jp: "履きます", kana: "はきます", en: "wear (pants/shoes)" },
-      { jp: "かぶります", kana: "かぶります", en: "wear (a hat)" }, { jp: "生まれます", kana: "うまれます", en: "be born" },
-      { jp: "コート", kana: "コート", en: "coat" }, { jp: "セーター", kana: "セーター", en: "sweater" },
-      { jp: "帽子", kana: "ぼうし", en: "hat / cap" }, { jp: "眼鏡", kana: "めがね", en: "glasses" }
-    ]},
-    { num: 23, title: "When & Conditionals (と)", grammar: "Clause とき, Main Clause. Dictionary-form + と, Result.", words: [
-      { jp: "聞きます", kana: "ききます", en: "ask" }, { jp: "回します", kana: "まわします", en: "turn / twist" },
-      { jp: "引きます", kana: "ひきます", en: "pull" }, { jp: "変えます", kana: "かえます", en: "change" },
-      { jp: "触ります", kana: "さわります", en: "touch" }, { jp: "歩きます", kana: "あるきます", en: "walk" },
-      { jp: "渡ります", kana: "わたります", en: "cross (a bridge/road)" }, { jp: "道", kana: "みち", en: "road / way" }
-    ]},
-    { num: 24, title: "Giving & Receiving Favors", grammar: "てくれます / てもらいます / てあげます.", words: [
-      { jp: "くれます", kana: "くれます", en: "give (to me)" }, { jp: "直します", kana: "なおします", en: "fix / correct" },
-      { jp: "連れて行きます", kana: "つれていきます", en: "take (someone)" }, { jp: "送ります", kana: "おくります", en: "escort / send" },
-      { jp: "紹介します", kana: "しょうかいします", en: "introduce" }, { jp: "案内します", kana: "あんないします", en: "show around / guide" },
-      { jp: "説明します", kana: "せつめいします", en: "explain" }, { jp: "お爺さん", kana: "おじいさん", en: "grandfather" }
-    ]},
-    { num: 25, title: "If & Even If (〜たら / 〜ても)", grammar: "た-form + ら (If / When ~). て-form + も (Even if ~).", words: [
-      { jp: "考えます", kana: "かんがえます", en: "think / consider" }, { jp: "着きます", kana: "つきます", en: "arrive" },
-      { jp: "取ります", kana: "とります", en: "take / get old" }, { jp: "足ります", kana: "たります", en: "be enough" },
-      { jp: "田舎", kana: "いなか", en: "countryside / hometown" }, { jp: "チャンス", kana: "チャンス", en: "chance" },
-      { jp: "億", kana: "おく", en: "hundred million" }, { jp: "もし", kana: "もし", en: "if (hypothetical)" }
-    ]}
-  ];
-
-  // Merge external vocab-data.js lessons with fallbacks so all 1-25 always work
   const LESSONS = (() => {
-    const ext = Array.isArray(window.FULL_N5_LESSONS) ? window.FULL_N5_LESSONS : [];
+    const ext1 = Array.isArray(window.FULL_N5_LESSONS) ? window.FULL_N5_LESSONS : [];
+    const ext2 = Array.isArray(window.FULL_N5_LESSONS_PART2) ? window.FULL_N5_LESSONS_PART2 : [];
+    const ext3 = Array.isArray(window.FULL_N5_LESSONS_PART3) ? window.FULL_N5_LESSONS_PART3 : [];
     const map = new Map();
-    FALLBACK_LESSONS.forEach(l => map.set(l.num, l));
-    ext.forEach(l => map.set(l.num, l));
+    [...ext1, ...ext2, ...ext3].forEach(l => map.set(l.num, l));
     return Array.from(map.values()).sort((a, b) => a.num - b.num);
   })();
 
-  const DEFAULT_KANJI = [
-    { char: "日", mean: "Sun / Day", read: "にち / ひ", art: "☀️ 🪟", story: "A bright window framing the glowing sun in the sky." },
-    { char: "月", mean: "Moon / Month", read: "げつ / つき", art: "🌙 ✨", story: "A crescent moon with two horizontal clouds passing across it." },
-    { char: "木", mean: "Tree / Wood", read: "もく / き", art: "🌲 🪵", story: "A tall trunk with branches spreading out and roots going down." },
-    { char: "山", mean: "Mountain", read: "さん / やま", art: "⛰️ 🏔️", story: "Three sharp mountain peaks rising up from the ground." },
-    { char: "川", mean: "River", read: "せん / かわ", art: "🌊 🏞️", story: "Three flowing streams of water running down a riverbed." },
-    { char: "水", mean: "Water", read: "すい / みず", art: "💧 💦", story: "A central stream of water splashing droplets on both sides." },
-    { char: "火", mean: "Fire", read: "か / ひ", art: "🔥 🪵", story: "A person waving their arms next to sparks jumping off a campfire." },
-    { char: "人", mean: "Person", read: "じん / ひと", art: "🚶 🧍", story: "Two legs walking forward side by side." },
-    { char: "口", mean: "Mouth / Entrance", read: "こう / くち", art: "👄 🚪", story: "A wide-open square mouth ready to speak or eat." },
-    { char: "車", mean: "Car / Vehicle", read: "しゃ / くるま", art: "🚗 🛞", story: "Top-down view of a cart with an axle and two wheels." },
-    { char: "学", mean: "Study / School", read: "がく / まなぶ", art: "🎓 🏠", story: "A child (子) sitting under a school roof with sparks of knowledge above." },
-    { char: "休", mean: "Rest", read: "きゅう / やすむ", art: "🧍 🌳", story: "A person (亻) leaning back against a shady tree (木) to take a break." }
-  ];
-
-  const KANJI_CARDS = Array.isArray(window.FULL_N5_KANJI) && window.FULL_N5_KANJI.length
-    ? window.FULL_N5_KANJI
-    : DEFAULT_KANJI;
+  const KANJI_CARDS = Array.isArray(window.FULL_N5_KANJI) ? window.FULL_N5_KANJI : [];
 
   let activeLesson = 1;
   let savedWords = [];
@@ -520,6 +399,7 @@
     activeLesson = num;
     renderLessonBar();
     let lesson = LESSONS.find(l => l.num === num) || LESSONS[0];
+    if (!lesson) return;
     document.getElementById("lessonHeading").textContent = "Lesson " + lesson.num + ": " + lesson.title;
     document.getElementById("wordTotalLabel").textContent = lesson.words.length + " words in this lesson";
     document.getElementById("grammarText").textContent = lesson.grammar;
