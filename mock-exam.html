@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KikuJP — JLPT N5 Mock Exam</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2234;
+      --glass: rgba(17, 24, 39, 0.88);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-active: rgba(56, 189, 248, 0.55);
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.16);
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #111b33 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding-bottom: 56px;
+    }
+
+    header {
+      height: 54px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .pill-link {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+
+    .pill-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+
+    .btn:hover { background: #26334d; border-color: rgba(255, 255, 255, 0.22); }
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: var(--border-active);
+      color: #fff;
+    }
+    .btn.primary:hover { filter: brightness(1.08); }
+
+    /* Setup Screen */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .mode-box {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .mode-box:hover { border-color: rgba(56, 189, 248, 0.45); }
+    .mode-box.selected {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+    }
+
+    .mode-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .mode-desc {
+      font-size: 0.82rem;
+      color: var(--text-dim);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    /* Active Exam Header Bar */
+    .exam-hud {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #3b82f6);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--accent-glow);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .q-prompt {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .q-sub {
+      font-size: 0.88rem;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .choice-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.14s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .choice-btn:hover { border-color: rgba(56, 189, 248, 0.5); background: #243049; }
+    .choice-btn.picked {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .choice-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .q-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 14px;
+    }
+
+    .dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dot.answered {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .dot.current {
+      outline: 2px solid #fff;
+    }
+
+    /* Results & Review */
+    .score-hero {
+      text-align: center;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .big-score {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 6px 0;
+    }
+
+    .pass-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .pass-badge.pass { background: var(--success-bg); color: #86efac; border: 1px solid var(--success); }
+    .pass-badge.fail { background: var(--danger-bg); color: #fca5a5; border: 1px solid var(--danger); }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-tile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .review-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+    }
+
+    .review-item.ok { border-left: 4px solid var(--success); }
+    .review-item.bad { border-left: 4px solid var(--danger); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <a href="index.html" class="pill-link">← N5 Lessons</a>
+    <span>🎓 JLPT N5 Mock Exam</span>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <a href="grammar-practice.html" class="pill-link">✍️ Grammar</a>
+    <a href="videos.html" class="pill-link">🎬 Videos</a>
+  </div>
+</header>
+
+<main class="container">
+  <!-- SCREEN 1: EXAM SETUP -->
+  <section id="setup-view" class="card">
+    <h1 style="font-size:1.35rem; margin-bottom:6px;">🎓 JLPT N5 Comprehensive Mock Exam</h1>
+    <p style="font-size:0.9rem; color:var(--text-dim);">
+      Tests your <strong>Vocabulary (語彙)</strong>, <strong>Kanji (漢字)</strong>, and <strong>Grammar (文法)</strong> together in one timed simulation.
+    </p>
+
+    <div class="setup-grid">
+      <div class="mode-box selected" id="mode-15" onclick="pickCount(15)">
+        <div class="mode-title">⚡ Quick Drill — 15 Questions</div>
+        <div class="mode-desc">5 Vocab + 5 Kanji + 5 Grammar (~10 mins)</div>
+      </div>
+      <div class="mode-box" id="mode-30" onclick="pickCount(30)">
+        <div class="mode-title">📘 Standard Mock — 30 Questions</div>
+        <div class="mode-desc">10 Vocab + 10 Kanji + 10 Grammar (~25 mins)</div>
+      </div>
+      <div class="mode-box" id="mode-50" onclick="pickCount(50)">
+        <div class="mode-title">🏆 Full JLPT Sim — 50 Questions</div>
+        <div class="mode-desc">20 Vocab + 15 Kanji + 15 Grammar (~45 mins)</div>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <label>
+        <strong>Lesson Range:</strong>
+        <select id="lesson-range">
+          <option value="1-25">All N5 Lessons (Lessons 1–25)</option>
+          <option value="1-5">Beginner (Lessons 1–5)</option>
+          <option value="1-10">Elementary (Lessons 1–10)</option>
+          <option value="1-15">Intermediate N5 (Lessons 1–15)</option>
+          <option value="1-20">Upper N5 (Lessons 1–20)</option>
+        </select>
+      </label>
+
+      <label>
+        <strong>Timer:</strong>
+        <select id="timer-mode">
+          <option value="timed">Timed (JLPT Pace)</option>
+          <option value="untimed">Untimed Practice</option>
+        </select>
+      </label>
+    </div>
+
+    <button class="btn primary" style="width:100%; padding:13px; font-size:1rem;" onclick="startExam()">
+      🚀 Start JLPT N5 Mock Exam
+    </button>
+
+    <div id="history-box" style="margin-top:16px; font-size:0.84rem; color:var(--text-dim);"></div>
+  </section>
+
+  <!-- SCREEN 2: ACTIVE EXAM -->
+  <section id="exam-view" style="display:none;">
+    <div class="exam-hud">
+      <div>
+        <strong id="hud-progress">Question 1 of 15</strong>
+        <span id="hud-answered" style="font-size:0.82rem; color:var(--text-dim); margin-left:8px;">(0 answered)</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="hud-timer" style="font-family:monospace; font-weight:700; color:var(--accent);">⏱ 15:00</span>
+        <button class="btn" onclick="submitExam()">Finish & Grade ✓</button>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span class="section-tag" id="q-section-tag">Section 1 • Vocabulary</span>
+        <button class="btn" id="q-audio-btn" onclick="speakCurrentQ()" style="padding:5px 10px; font-size:0.8rem;">🔊 Listen</button>
+      </div>
+      <div class="q-prompt" id="q-prompt">Loading question...</div>
+      <div class="q-sub" id="q-sub">Choose the best answer below:</div>
+
+      <div class="choices-grid" id="choices-grid"></div>
+
+      <div class="nav-bar">
+        <button class="btn" onclick="prevQuestion()">← Previous</button>
+        <button class="btn primary" id="next-q-btn" onclick="nextQuestion()">Next Question →</button>
+      </div>
+
+      <div class="q-dots" id="q-dots"></div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: RESULTS & MISTAKE REVIEW -->
+  <section id="result-view" style="display:none;">
+    <div class="card">
+      <div class="score-hero">
+        <div id="pass-badge" class="pass-badge pass">PASSED (JLPT N5 LEVEL)</div>
+        <div class="big-score" id="final-score">0 / 15</div>
+        <div id="final-percent" style="color:var(--text-dim); font-size:0.92rem;">0% Accuracy</div>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="stat-tile">
+          <div style="font-size:0.8rem; color:var(--text-dim);">語彙 Vocabulary</div>
+          <div id="stat-vocab" style="font-size:1.3rem; font-weight:800; color:#fff; margin-top:4px;">0 / 0</div>
+        </div>
+        <div class="stat-tile">
+          <div style="font-size:0.8rem; color:var(--text-dim);">漢字 Kanji</div>
+          <div id="stat-kanji" style="font-size:1.3rem; font-weight:800; color:#fff; margin-top:4px;">0 / 0</div>
+        </div>
+        <div class="stat-tile">
+          <div style="font-size:0.8rem; color:var(--text-dim);">文法 Grammar</div>
+          <div id="stat-grammar" style="font-size:1.3rem; font-weight:800; color:#fff; margin-top:4px;">0 / 0</div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:20px;">
+        <button class="btn primary" onclick="startExam()">🔄 Take Another Mock Exam</button>
+        <button class="btn" onclick="backToSetup()">⚙️ Change Settings</button>
+      </div>
+
+      <h3 style="font-size:1.05rem; margin-bottom:12px;">📋 Question-by-Question Review</h3>
+      <div id="review-list"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Load Existing Vocab, Kanji & Grammar Data -->
+<script src="vocab-data.js"></script>
+<script src="vocab-data-2.js"></script>
+<script src="vocab-data-3.js"></script>
+<script src="vocab-patch.js"></script>
+<script src="grammar-data.js"></script>
+<script src="grammar-data-2.js"></script>
+
+<script>
+  // Built-in fallback N5 Kanji bank in case external kanji array uses custom variable names
+  const CORE_N5_KANJI = [
+    { kanji: "日", reading: "にち / ひ", en: "day / sun", lesson: 1 },
+    { kanji: "本", reading: "ほん / もと", en: "book / origin", lesson: 1 },
+    { kanji: "人", reading: "じん / ひと", en: "person", lesson: 1 },
+    { kanji: "月", reading: "げつ / つき", en: "month / moon", lesson: 2 },
+    { kanji: "火", reading: "か / ひ", en: "fire / Tuesday", lesson: 2 },
+    { kanji: "水", reading: "すい / みず", en: "water", lesson: 2 },
+    { kanji: "木", reading: "もく / き", en: "tree / wood", lesson: 2 },
+    { kanji: "金", reading: "きん / かね", en: "gold / money", lesson: 2 },
+    { kanji: "土", reading: "ど / つち", en: "soil / Saturday", lesson: 2 },
+    { kanji: "山", reading: "さん / やま", en: "mountain", lesson: 3 },
+    { kanji: "川", reading: "かわ", en: "river", lesson: 3 },
+    { kanji: "田", reading: "た / だ", en: "rice field", lesson: 3 },
+    { kanji: "上", reading: "うえ / じょう", en: "up / above", lesson: 4 },
+    { kanji: "下", reading: "した / か", en: "down / below", lesson: 4 },
+    { kanji: "中", reading: "なか / ちゅう", en: "inside / middle", lesson: 4 },
+    { kanji: "外", reading: "そと / がい", en: "outside", lesson: 4 },
+    { kanji: "右", reading: "みぎ", en: "right", lesson: 5 },
+    { kanji: "左", reading: "ひだり", en: "left", lesson: 5 },
+    { kanji: "前", reading: "まえ / ぜん", en: "before / front", lesson: 5 },
+    { kanji: "後", reading: "あと / うしろ", en: "after / behind", lesson: 5 },
+    { kanji: "行", reading: "い(く) / こう", en: "to go", lesson: 5 },
+    { kanji: "来", reading: "く(る) / らい", en: "to come", lesson: 5 },
+    { kanji: "食", reading: "た(べる) / しょく", en: "to eat / food", lesson: 6 },
+    { kanji: "飲", reading: "の(む) / いん", en: "to drink", lesson: 6 },
+    { kanji: "見", reading: "み(る) / けん", en: "to see / watch", lesson: 6 },
+    { kanji: "聞", reading: "き(く) / ぶん", en: "to hear / ask", lesson: 6 },
+    { kanji: "読", reading: "よ(む) / どく", en: "to read", lesson: 6 },
+    { kanji: "書", reading: "か(く) / しょ", en: "to write", lesson: 6 },
+    { kanji: "買", reading: "か(う) / ばい", en: "to buy", lesson: 6 },
+    { kanji: "大", reading: "おお(きい) / だい", en: "big / large", lesson: 8 },
+    { kanji: "小", reading: "ちい(さい) / しょう", en: "small / little", lesson: 8 },
+    { kanji: "新", reading: "あたら(しい) / しん", en: "new", lesson: 8 },
+    { kanji: "古", reading: "ふる(い) / こ", en: "old", lesson: 8 },
+    { kanji: "高", reading: "たか(い) / こう", en: "tall / expensive", lesson: 8 },
+    { kanji: "安", reading: "やす(い) / あん", en: "cheap / safe", lesson: 8 },
+    { kanji: "時", reading: "じ / とき", en: "time / hour", lesson: 4 },
+    { kanji: "分", reading: "ふん / わ(かる)", en: "minute / understand", lesson: 4 },
+    { kanji: "半", reading: "はん", en: "half", lesson: 4 },
+    { kanji: "駅", reading: "えき", en: "train station", lesson: 5 },
+    { kanji: "電", reading: "でん", en: "electricity", lesson: 5 },
+    { kanji: "車", reading: "くるま / しゃ", en: "car / vehicle", lesson: 5 },
+    { kanji: "語", reading: "ご", en: "language / word", lesson: 1 },
+    { kanji: "学", reading: "がく / まな(ぶ)", en: "study / learning", lesson: 1 },
+    { kanji: "生", reading: "せい / い(きる)", en: "life / student", lesson: 1 },
+    { kanji: "先", reading: "せん / さき", en: "previous / ahead", lesson: 1 },
+    { kanji: "会", reading: "かい / あ(う)", en: "meet / company", lesson: 1 },
+    { kanji: "社", reading: "しゃ", en: "company / shrine", lesson: 1 },
+    { kanji: "国", reading: "くに / こく", en: "country", lesson: 3 },
+    { kanji: "休", reading: "やす(む) / きゅう", en: "rest / holiday", lesson: 4 },
+    { kanji: "友", reading: "とも / ゆう", en: "friend", lesson: 5 }
+  ];
+
+  // Auto-harvest all vocabulary & kanji from loaded global scripts
+  function harvestData() {
+    const vocabList = [];
+    const kanjiList = [...CORE_N5_KANJI];
+
+    // Inspect window globals for lesson vocabulary arrays/objects
+    Object.keys(window).forEach(key => {
+      const val = window[key];
+      if (!val || typeof val !== "object") return;
+
+      // Case A: Object keyed by lesson numbers { 1: [...], 2: [...] }
+      if (!Array.isArray(val) && key !== "KIKU_GRAMMAR_DATA") {
+        Object.entries(val).forEach(([k, arr]) => {
+          const lNum = parseInt(k, 10);
+          if (!isNaN(lNum) && lNum >= 1 && lNum <= 25 && Array.isArray(arr)) {
+            arr.forEach(item => {
+              if (item && (item.jp || item.japanese || item.word) && (item.en || item.english || item.meaning)) {
+                vocabList.push({
+                  jp: item.jp || item.japanese || item.word,
+                  reading: item.kana || item.reading || item.romaji || "",
+                  en: item.en || item.english || item.meaning,
+                  lesson: lNum
+                });
+              }
+              if (item && (item.kanji || item.char) && (item.meaning || item.en)) {
+                kanjiList.push({
+                  kanji: item.kanji || item.char,
+                  reading: item.reading || item.onyomi || item.kunyomi || "",
+                  en: item.meaning || item.en,
+                  lesson: lNum
+                });
+              }
+            });
+          }
+        });
+      }
+
+      // Case B: Flat array of vocab or kanji objects
+      if (Array.isArray(val)) {
+        val.forEach(item => {
+          if (!item || typeof item !== "object") return;
+          if ((item.jp || item.japanese || item.word) && (item.en || item.english || item.meaning)) {
+            vocabList.push({
+              jp: item.jp || item.japanese || item.word,
+              reading: item.kana || item.reading || item.romaji || "",
+              en: item.en || item.english || item.meaning,
+              lesson: Number(item.lesson) || 1
+            });
+          }
+          if ((item.kanji || item.char) && (item.meaning || item.en)) {
+            kanjiList.push({
+              kanji: item.kanji || item.char,
+              reading: item.reading || item.onyomi || item.kunyomi || "",
+              en: item.meaning || item.en,
+              lesson: Number(item.lesson) || 1
+            });
+          }
+        });
+      }
+    });
+
+    // Fallback vocab if vocab-data files weren't loaded yet
+    if (vocabList.length < 20) {
+      const grammarData = window.KIKU_GRAMMAR_DATA || {};
+      Object.entries(grammarData).forEach(([lNum, data]) => {
+        (data.points || []).forEach(pt => {
+          (pt.examples || []).forEach(ex => {
+            vocabList.push({ jp: ex.jp, reading: ex.romaji, en: ex.en, lesson: Number(lNum) });
+          });
+        });
+      });
+    }
+
+    return { vocabList, kanjiList };
+  }
+
+  let selectedCount = 15;
+  let examQuestions = [];
+  let userAnswers = [];
+  let currentIdx = 0;
+  let timerInterval = null;
+  let secondsLeft = 0;
+
+  function pickCount(n) {
+    selectedCount = n;
+    [15, 30, 50].forEach(c => {
+      document.getElementById(`mode-${c}`).classList.toggle("selected", c === n);
+    });
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  function speakJP(text) {
+    if (!text || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP";
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  }
+
+  function speakCurrentQ() {
+    const q = examQuestions[currentIdx];
+    if (q && q.speakText) speakJP(q.speakText);
+  }
+
+  function generateExam() {
+    const rangeStr = document.getElementById("lesson-range").value;
+    const maxLesson = Number(rangeStr.split("-")[1]) || 25;
+    const { vocabList, kanjiList } = harvestData();
+    const grammarData = window.KIKU_GRAMMAR_DATA || {};
+
+    const filteredVocab = vocabList.filter(v => v.lesson <= maxLesson);
+    const filteredKanji = kanjiList.filter(k => k.lesson <= maxLesson);
+
+    const counts = selectedCount === 15
+      ? { vocab: 5, kanji: 5, grammar: 5 }
+      : selectedCount === 30
+        ? { vocab: 10, kanji: 10, grammar: 10 }
+        : { vocab: 20, kanji: 15, grammar: 15 };
+
+    const questions = [];
+
+    // 1. VOCABULARY QUESTIONS
+    const vPool = shuffle(filteredVocab.length >= 4 ? filteredVocab : vocabList);
+    for (let i = 0; i < Math.min(counts.vocab, vPool.length); i++) {
+      const item = vPool[i];
+      const askMeaning = i % 2 === 0;
+      if (askMeaning) {
+        const wrong = shuffle(vPool.filter(x => x.en !== item.en)).slice(0, 3).map(x => x.en);
+        questions.push({
+          section: "vocab",
+          sectionLabel: "Section 1 • Vocabulary (語彙)",
+          prompt: `What is the meaning of 「${item.jp}」?`,
+          sub: item.reading ? `Reading: ${item.reading}` : "Select the English meaning:",
+          choices: shuffle([item.en, ...wrong]),
+          answer: item.en,
+          speakText: item.jp,
+          saveable: { jp: item.jp, romaji: item.reading, en: item.en }
+        });
+      } else {
+        const wrong = shuffle(vPool.filter(x => x.jp !== item.jp)).slice(0, 3).map(x => x.jp);
+        questions.push({
+          section: "vocab",
+          sectionLabel: "Section 1 • Vocabulary (語彙)",
+          prompt: `Which Japanese word means "${item.en}"?`,
+          sub: "Select the matching Japanese vocabulary:",
+          choices: shuffle([item.jp, ...wrong]),
+          answer: item.jp,
+          speakText: item.jp,
+          saveable: { jp: item.jp, romaji: item.reading, en: item.en }
+        });
+      }
+    }
+
+    // 2. KANJI QUESTIONS
+    const kPool = shuffle(filteredKanji.length >= 4 ? filteredKanji : kanjiList);
+    for (let i = 0; i < Math.min(counts.kanji, kPool.length); i++) {
+      const item = kPool[i];
+      const askReading = i % 2 === 0 && item.reading;
+      if (askReading) {
+        const wrong = shuffle(kPool.filter(x => x.reading && x.reading !== item.reading)).slice(0, 3).map(x => x.reading);
+        questions.push({
+          section: "kanji",
+          sectionLabel: "Section 2 • Kanji (漢字)",
+          prompt: `How do you read the Kanji 「${item.kanji}」?`,
+          sub: `Meaning: ${item.en}`,
+          choices: shuffle([item.reading, ...wrong]),
+          answer: item.reading,
+          speakText: item.kanji,
+          saveable: { jp: item.kanji, romaji: item.reading, en: item.en }
+        });
+      } else {
+        const wrong = shuffle(kPool.filter(x => x.en !== item.en)).slice(0, 3).map(x => x.en);
+        questions.push({
+          section: "kanji",
+          sectionLabel: "Section 2 • Kanji (漢字)",
+          prompt: `What does the Kanji 「${item.kanji}」 mean?`,
+          sub: item.reading ? `Reading: ${item.reading}` : "Select the correct meaning:",
+          choices: shuffle([item.en, ...wrong]),
+          answer: item.en,
+          speakText: item.kanji,
+          saveable: { jp: item.kanji, romaji: item.reading, en: item.en }
+        });
+      }
+    }
+
+    // 3. GRAMMAR QUESTIONS
+    const gBank = [];
+    for (let l = 1; l <= maxLesson; l++) {
+      const gLesson = grammarData[l];
+      if (!gLesson) continue;
+      (gLesson.drills || []).forEach(d => {
+        gBank.push({
+          section: "grammar",
+          sectionLabel: `Section 3 • Grammar (Lesson ${l})`,
+          prompt: d.prompt,
+          sub: `Hint: ${d.hint}`,
+          choices: shuffle(d.options),
+          answer: d.answer,
+          speakText: d.prompt.split("(")[0].replace("___", d.answer).trim()
+        });
+      });
+    }
+
+    const gPicked = shuffle(gBank).slice(0, counts.grammar);
+    questions.push(...gPicked);
+
+    return questions;
+  }
+
+  function startExam() {
+    examQuestions = generateExam();
+    if (!examQuestions.length) {
+      alert("Please make sure your vocab and grammar data files are loaded.");
+      return;
+    }
+
+    userAnswers = new Array(examQuestions.length).fill(null);
+    currentIdx = 0;
+
+    document.getElementById("setup-view").style.display = "none";
+    document.getElementById("result-view").style.display = "none";
+    document.getElementById("exam-view").style.display = "block";
+
+    clearInterval(timerInterval);
+    const timerMode = document.getElementById("timer-mode").value;
+    const timerEl = document.getElementById("hud-timer");
+
+    if (timerMode === "timed") {
+      secondsLeft = selectedCount === 15 ? 600 : selectedCount === 30 ? 1500 : 2700;
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        updateTimerDisplay();
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          submitExam();
+        }
+      }, 1000);
+    } else {
+      timerEl.textContent = "⏱ Untimed";
+    }
+
+    renderDots();
+    renderQuestion();
+  }
+
+  function updateTimerDisplay() {
+    const m = Math.floor(secondsLeft / 60);
+    const s = secondsLeft % 60;
+    document.getElementById("hud-timer").textContent = `⏱ ${m}:${s < 10 ? "0" : ""}${s}`;
+  }
+
+  function renderDots() {
+    const dotsEl = document.getElementById("q-dots");
+    dotsEl.innerHTML = examQuestions.map((_, i) => {
+      const answered = userAnswers[i] !== null ? "answered" : "";
+      const current = i === currentIdx ? "current" : "";
+      return `<button class="dot ${answered} ${current}" onclick="goQuestion(${i})">${i + 1}</button>`;
+    }).join("");
+  }
+
+  function renderQuestion() {
+    const q = examQuestions[currentIdx];
+    const answeredCount = userAnswers.filter(a => a !== null).length;
+
+    document.getElementById("hud-progress").textContent = `Question ${currentIdx + 1} of ${examQuestions.length}`;
+    document.getElementById("hud-answered").textContent = `(${answeredCount} answered)`;
+    document.getElementById("progress-fill").style.width = `${((currentIdx + 1) / examQuestions.length) * 100}%`;
+
+    document.getElementById("q-section-tag").textContent = q.sectionLabel;
+    document.getElementById("q-prompt").textContent = q.prompt;
+    document.getElementById("q-sub").textContent = q.sub;
+
+    const choicesEl = document.getElementById("choices-grid");
+    choicesEl.innerHTML = q.choices.map((ch, idx) => {
+      const picked = userAnswers[currentIdx] === ch ? "picked" : "";
+      return `
+        <button class="choice-btn ${picked}" onclick="selectChoice('${escapeAttr(ch)}')">
+          <span class="choice-num">${idx + 1}</span>
+          <span>${escapeHtml(ch)}</span>
+        </button>
+      `;
+    }).join("");
+
+    const nextBtn = document.getElementById("next-q-btn");
+    if (currentIdx === examQuestions.length - 1) {
+      nextBtn.textContent = "Finish & Grade Exam ✓";
+      nextBtn.onclick = submitExam;
+    } else {
+      nextBtn.textContent = "Next Question →";
+      nextBtn.onclick = nextQuestion;
+    }
+
+    renderDots();
+  }
+
+  function escapeAttr(str) {
+    return String(str).replace(/'/g, "\\'");
+  }
+
+  function selectChoice(choice) {
+    userAnswers[currentIdx] = choice;
+    renderQuestion();
+  }
+
+  function prevQuestion() {
+    if (currentIdx > 0) {
+      currentIdx--;
+      renderQuestion();
+    }
+  }
+
+  function nextQuestion() {
+    if (currentIdx < examQuestions.length - 1) {
+      currentIdx++;
+      renderQuestion();
+    }
+  }
+
+  function goQuestion(idx) {
+    currentIdx = idx;
+    renderQuestion();
+  }
+
+  function submitExam() {
+    clearInterval(timerInterval);
+    document.getElementById("exam-view").style.display = "none";
+    document.getElementById("result-view").style.display = "block";
+
+    let totalRight = 0;
+    const secStats = {
+      vocab: { right: 0, total: 0 },
+      kanji: { right: 0, total: 0 },
+      grammar: { right: 0, total: 0 }
+    };
+
+    const reviewHtml = examQuestions.map((q, i) => {
+      const userAns = userAnswers[i];
+      const isCorrect = userAns === q.answer;
+      secStats[q.section].total++;
+      if (isCorrect) {
+        totalRight++;
+        secStats[q.section].right++;
+      }
+
+      const saveBtn = q.saveable
+        ? `<button class="btn" style="padding:4px 9px; font-size:0.78rem;" onclick="saveMissedWord(${i}, this)">+ Save Word</button>`
+        : "";
+
+      return `
+        <div class="review-item ${isCorrect ? "ok" : "bad"}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+            <span style="font-size:0.76rem; color:var(--accent); font-weight:700;">Q${i + 1} • ${escapeHtml(q.sectionLabel)}</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn" style="padding:4px 9px; font-size:0.78rem;" onclick="speakJP('${escapeAttr(q.speakText)}')">🔊</button>
+              ${saveBtn}
+            </div>
+          </div>
+          <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(q.prompt)}</div>
+          <div style="font-size:0.86rem;">
+            Your Answer: <strong style="color:${isCorrect ? "var(--success)" : "var(--danger)"}">${escapeHtml(userAns || "No answer")}</strong>
+            ${!isCorrect ? ` • Correct Answer: <strong style="color:var(--success)">${escapeHtml(q.answer)}</strong>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const pct = Math.round((totalRight / examQuestions.length) * 100);
+    const passed = pct >= 50;
+
+    const badge = document.getElementById("pass-badge");
+    badge.textContent = passed ? "PASSED (JLPT N5 LEVEL)" : "KEEP PRACTICING (50% TO PASS)";
+    badge.className = `pass-badge ${passed ? "pass" : "fail"}`;
+
+    document.getElementById("final-score").textContent = `${totalRight} / ${examQuestions.length}`;
+    document.getElementById("final-percent").textContent = `${pct}% Overall Accuracy`;
+
+    document.getElementById("stat-vocab").textContent = `${secStats.vocab.right} / ${secStats.vocab.total}`;
+    document.getElementById("stat-kanji").textContent = `${secStats.kanji.right} / ${secStats.kanji.total}`;
+    document.getElementById("stat-grammar").textContent = `${secStats.grammar.right} / ${secStats.grammar.total}`;
+    document.getElementById("review-list").innerHTML = reviewHtml;
+
+    // Save exam history locally
+    const history = JSON.parse(localStorage.getItem("kikujp_exam_history") || "[]");
+    history.unshift({
+      date: new Date().toLocaleDateString(),
+      score: `${totalRight}/${examQuestions.length}`,
+      pct
+    });
+    localStorage.setItem("kikujp_exam_history", JSON.stringify(history.slice(0, 5)));
+  }
+
+  function saveMissedWord(qIdx, btn) {
+    const q = examQuestions[qIdx];
+    if (!q || !q.saveable) return;
+    const saved = JSON.parse(localStorage.getItem("kikujp_saved_words") || "[]");
+    if (!saved.some(w => w.jp === q.saveable.jp)) {
+      saved.push(q.saveable);
+      localStorage.setItem("kikujp_saved_words", JSON.stringify(saved));
+    }
+    btn.textContent = "✓ Saved";
+    btn.disabled = true;
+  }
+
+  function backToSetup() {
+    document.getElementById("result-view").style.display = "none";
+    document.getElementById("setup-view").style.display = "block";
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const history = JSON.parse(localStorage.getItem("kikujp_exam_history") || "[]");
+    const box = document.getElementById("history-box");
+    if (!history.length) {
+      box.textContent = "No mock exams taken yet — choose your length above and click Start!";
+      return;
+    }
+    box.innerHTML = "<strong>Recent Scores:</strong> " + history.map(h => `${h.date}: ${h.score} (${h.pct}%)`).join(" • ");
+  }
+
+  renderHistory();
+</script>
+</body>
+</html>
