@@ -357,7 +357,7 @@
   <div id="importView" class="card hidden">
     <h3 style="margin-bottom:6px;" id="importFormTitle">+ Paste YouTube Video & Full Transcript</h3>
     <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">
-      Paste the entire transcript from YouTube (any length: 5, 10, or 30+ minutes). Supports timestamps on separate lines or inline, plus automatic English translation.
+      Paste the entire transcript from YouTube (even if it has "1 second", "1 minute, 8 seconds" or single-line formatting). It will automatically split every timestamp cleanly!
     </p>
 
     <div class="grid-2">
@@ -389,12 +389,7 @@
     </div>
 
     <label style="font-size:0.82rem;color:var(--muted);">Paste Full Transcript (Timestamps + Japanese + Optional English)</label>
-    <textarea id="impText" placeholder="0:00
-こんにちは。
-Hello.
-0:04
-今日は公園に行きます。
-Today I am going to the park."></textarea>
+    <textarea id="impText" placeholder="Paste your copied YouTube transcript here..."></textarea>
 
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
       <button class="btn primary" id="saveVideoBtn" onclick="importAndSave()">Save & Watch Full Video</button>
@@ -501,82 +496,87 @@ Today I am going to the park."></textarea>
     return m ? m[1] : "";
   }
 
-  // Universal Full-Length Transcript Parser (handles all timestamp & multi-line styles)
+  // Smart Global Timestamp + Bilingual Splitter
+  // Fixes YouTube copy-paste text like "0:011 secondこんにちは！ Hello! 0:1010 secondsそれじゃ..."
   function parseTranscript(rawText) {
-    const rawLines = rawText.replace(/\r\n/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
-    const pureTimeRegex = /^[\[\(]?(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[\.,]\d+)?[\]\)]?$/;
-    const leadingTimeRegex = /^[\[\(]?(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[\.,]\d+)?[\]\)]?\s+(.+)$/;
+    let text = (rawText || "").replace(/\r\n/g, "\n").trim();
+    if (!text) return [];
+
+    // Match timestamps including optional YouTube screen-reader suffixes like:
+    // "0:011 second", "0:1010 seconds", "1:001 minute", "1:081 minute, 8 seconds", "0:15"
+    const stampRegex = /(?:^|[\s\n\[\(])(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[\.,]\d+)?(?:\s*\d+\s*(?:hours?|minutes?|seconds?)(?:,\s*\d+\s*(?:hours?|minutes?|seconds?))*)?[\]\)]?/gi;
+
+    let matches = [];
+    let m;
+    while ((m = stampRegex.exec(text)) !== null) {
+      let fullMatch = m[0];
+      let startIdx = m.index;
+      // Avoid matching inside a decimal or weird number if preceded by a digit
+      if (startIdx > 0 && /\d/.test(text[startIdx - 1])) continue;
+      let h = m[1] ? Number(m[1]) : 0;
+      let min = Number(m[2]);
+      let sec = Number(m[3]);
+      matches.push({
+        time: h * 3600 + min * 60 + sec,
+        start: startIdx,
+        end: startIdx + fullMatch.length
+      });
+    }
+
     const jpCharRegex = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/;
 
-    let blocks = [];
-    let current = null;
+    function splitJpAndEn(chunk) {
+      let clean = chunk.replace(/\s+/g, " ").trim();
+      if (!clean) return { jp: "", en: "" };
 
-    function makeSec(hStr, mStr, sStr) {
-      return (hStr ? Number(hStr) : 0) * 3600 + Number(mStr) * 60 + Number(sStr);
-    }
+      // Check if chunk has both Japanese characters and English letters
+      let hasJp = jpCharRegex.test(clean);
+      let hasEn = /[A-Za-z]{2,}/.test(clean);
 
-    for (let line of rawLines) {
-      // Skip SRT sequence numbers like "1", "2", "3" on their own line
-      if (/^\d+$/.test(line)) continue;
-      // Skip SRT range line like "00:00:01,000 --> 00:00:04,000"
-      let srtMatch = line.match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})[\.,]\d+\s*-->/);
-      if (srtMatch) {
-        if (current && (current.jpLines.length || current.enLines.length)) blocks.push(current);
-        current = { time: makeSec(srtMatch[1], srtMatch[2], srtMatch[3]), jpLines: [], enLines: [] };
-        continue;
-      }
-
-      let pureMatch = line.match(pureTimeRegex);
-      if (pureMatch) {
-        if (current && (current.jpLines.length || current.enLines.length)) blocks.push(current);
-        current = { time: makeSec(pureMatch[1], pureMatch[2], pureMatch[3]), jpLines: [], enLines: [] };
-        continue;
-      }
-
-      let leadMatch = line.match(leadingTimeRegex);
-      if (leadMatch) {
-        if (current && (current.jpLines.length || current.enLines.length)) blocks.push(current);
-        let rest = leadMatch[4].trim();
-        current = { time: makeSec(leadMatch[1], leadMatch[2], leadMatch[3]), jpLines: [], enLines: [] };
-        if (jpCharRegex.test(rest)) current.jpLines.push(rest);
-        else current.enLines.push(rest);
-        continue;
-      }
-
-      if (!current) {
-        current = { time: blocks.length * 4, jpLines: [], enLines: [] };
-      }
-
-      // If a single line contains both Japanese and English separated by " / " or " | " or " - "
-      if (jpCharRegex.test(line) && /\s[\/|]\s/.test(line)) {
-        let parts = line.split(/\s[\/|]\s/);
-        current.jpLines.push(parts[0].trim());
-        current.enLines.push(parts.slice(1).join(" ").trim());
-      } else if (jpCharRegex.test(line)) {
-        // If current block already has Japanese AND English, this new Japanese line is a new subtitle!
-        if (current.jpLines.length > 0 && current.enLines.length > 0) {
-          blocks.push(current);
-          current = { time: current.time + 3, jpLines: [line], enLines: [] };
-        } else {
-          current.jpLines.push(line);
+      if (hasJp && hasEn) {
+        // Find where Japanese ends and English translation starts
+        // Usually Japanese sentence ends with 。！？ or JP character followed by space + Capital English letter
+        let boundary = clean.search(/([。！？\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF])\s+([A-Z][a-z'"]|[A-Z]{2,}|I\s|I'm|It's|What|How|Why|When|Where|Who|This|That|These|Those|There|Here|Let's|Okay|Yes|No|Please|Thank|Today|Tomorrow|Yesterday)/);
+        if (boundary !== -1) {
+          let jpPart = clean.slice(0, boundary + 1).trim();
+          let enPart = clean.slice(boundary + 1).trim();
+          return { jp: jpPart, en: enPart };
         }
-      } else {
-        current.enLines.push(line);
       }
+
+      if (hasJp) return { jp: clean, en: "" };
+      return { jp: clean, en: "" };
     }
 
-    if (current && (current.jpLines.length || current.enLines.length)) {
-      blocks.push(current);
+    let results = [];
+
+    if (matches.length >= 2) {
+      for (let i = 0; i < matches.length; i++) {
+        let bodyStart = matches[i].end;
+        let bodyEnd = (i + 1 < matches.length) ? matches[i + 1].start : text.length;
+        let segment = text.slice(bodyStart, bodyEnd).trim();
+        if (!segment) continue;
+        let split = splitJpAndEn(segment);
+        if (split.jp) {
+          results.push({
+            time: matches[i].time,
+            jp: split.jp,
+            en: split.en
+          });
+        }
+      }
+      return results;
     }
 
-    return blocks.map(b => ({
-      time: b.time,
-      jp: b.jpLines.join(" ") || b.enLines.join(" "),
-      en: b.enLines.join(" ")
-    }));
+    // Fallback: line-by-line if no timestamps found
+    let lines = text.split("\n").map(l => l.trim()).filter(Boolean);
+    lines.forEach((line, idx) => {
+      let split = splitJpAndEn(line);
+      if (split.jp) results.push({ time: idx * 4, jp: split.jp, en: split.en });
+    });
+    return results;
   }
 
-  // Fast Chunked Translation (prevents API blocking on 7+ minute videos)
   async function translateBatchSafely(lines, shouldTranslate, statusEl) {
     if (!shouldTranslate) return lines;
     let missingIndices = [];
@@ -585,7 +585,7 @@ Today I am going to the park."></textarea>
     }
     if (!missingIndices.length) return lines;
 
-    const BATCH_SIZE = 8;
+    const BATCH_SIZE = 6;
     for (let start = 0; start < missingIndices.length; start += BATCH_SIZE) {
       let chunk = missingIndices.slice(start, start + BATCH_SIZE);
       if (statusEl) {
@@ -606,7 +606,6 @@ Today I am going to the park."></textarea>
           });
         }
       } catch (e) {
-        // Stop external translation if offline/rate-limited so all Japanese lines still save instantly
         break;
       }
     }
@@ -641,20 +640,19 @@ Today I am going to the park."></textarea>
     let parsed = parseTranscript(raw);
     if (!parsed.length) {
       status.style.color = "var(--red)";
-      status.textContent = "Please paste transcript lines with timestamps.";
+      status.textContent = "Please paste transcript text.";
       return;
     }
 
     btn.disabled = true;
     status.style.color = "var(--amber)";
-    status.textContent = "Parsing " + parsed.length + " lines...";
+    status.textContent = "Split into " + parsed.length + " clean lines...";
 
     parsed = await translateBatchSafely(parsed, autoTr, status);
 
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem("kikujp_videos") || "[]"); } catch (e) {}
 
-    // Replace existing custom video with same YouTube ID if editing, otherwise add new
     let existingIdx = saved.findIndex(v => v.videoId === videoId);
     let newItem = {
       id: existingIdx >= 0 ? saved[existingIdx].id : "vid_" + Date.now(),
@@ -671,7 +669,7 @@ Today I am going to the park."></textarea>
     loadVideos();
     btn.disabled = false;
     status.style.color = "var(--green)";
-    status.textContent = "Saved all " + parsed.length + " subtitle lines!";
+    status.textContent = "Saved " + parsed.length + " lines!";
     document.getElementById("importFormTitle").textContent = "+ Paste YouTube Video & Full Transcript";
 
     selectVideo(newItem.id);
