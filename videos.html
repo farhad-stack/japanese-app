@@ -3,37 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KikuJP — Video Immersion Player</title>
+  <title>KikuJP — Studio Immersion Player</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-alt: #273549;
-      --border: #334155;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2234;
+      --glass: rgba(17, 24, 39, 0.85);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-active: rgba(56, 189, 248, 0.55);
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --text-dim: #94a3b8;
       --accent: #38bdf8;
-      --accent-dark: #0284c7;
+      --accent-glow: rgba(56, 189, 248, 0.16);
+      --accent-btn: #0284c7;
       --success: #22c55e;
-      --warning: #f59e0b;
       --danger: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #111b33 0%, var(--bg) 55%);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* Top Navigation Bar */
     header {
-      background: var(--panel);
+      height: 52px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 18px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -46,117 +50,146 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       font-weight: 700;
-      font-size: 1.05rem;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+
+    .back-pill {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 0.15s;
+    }
+
+    .back-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .nav-actions {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
     .btn {
-      background: var(--panel-alt);
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.88rem;
+      padding: 6px 12px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: background 0.15s, border-color 0.15s;
+      gap: 5px;
+      transition: 0.15s;
     }
 
-    .btn:hover { background: #334155; border-color: #475569; }
-    .btn.primary { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
-    .btn.primary:hover { background: #0369a1; }
-    .btn.active { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+    .btn:hover { background: #243049; border-color: rgba(255,255,255,0.2); }
+    .btn.primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #fff;
+    }
+    .btn.primary:hover { filter: brightness(1.1); }
 
-    /* Full-Width Theater Container */
-    .theater-wrap {
+    .studio-grid {
       width: 100%;
-      max-width: 1800px;
-      margin: 0 auto;
-      padding: 14px 18px;
+      padding: 12px 18px;
       display: grid;
       grid-template-columns: 1fr;
       gap: 16px;
     }
 
-    @media (min-width: 900px) {
-      .theater-wrap {
-        grid-template-columns: minmax(0, 62%) minmax(0, 38%);
-        align-items: start;
+    @media (min-width: 960px) {
+      .studio-grid {
+        height: calc(100vh - 52px);
+        grid-template-columns: minmax(0, 65%) minmax(0, 35%);
+        overflow: hidden;
       }
-      .left-stage {
-        position: sticky;
-        top: 62px;
-      }
-      .right-transcript {
-        height: calc(100vh - 82px);
+      .left-cinema {
         display: flex;
         flex-direction: column;
+        height: 100%;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .right-transcript {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
       }
     }
 
-    /* Video Frame */
-    .video-box {
+    .cinema-card {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      flex-shrink: 0;
+    }
+
+    .video-ratio {
       position: relative;
       width: 100%;
-      padding-top: 56.25%;
+      padding-top: 50%;
       background: #000;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
     }
 
-    .video-box iframe,
-    .video-box #yt-player {
+    @media (max-width: 959px) {
+      .video-ratio { padding-top: 56.25%; }
+    }
+
+    .video-ratio #yt-player,
+    .video-ratio iframe {
       position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
+      inset: 0;
+      width: 100%;
+      height: 100%;
     }
 
-    /* Active Subtitle Card */
-    .sub-stage {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-top: 12px;
+    .fused-subtitles {
+      background: linear-gradient(180deg, #0b101d 0%, #111827 100%);
+      border-top: 1px solid var(--border);
+      padding: 12px 18px;
       text-align: center;
-      min-height: 112px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
+      min-height: 98px;
     }
 
     .sub-jp {
-      font-size: 1.38rem;
+      font-size: 1.42rem;
       font-weight: 700;
       color: #ffffff;
       letter-spacing: 0.02em;
+      line-height: 1.35;
       transition: filter 0.2s;
     }
 
     .sub-romaji {
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       color: var(--accent);
       font-weight: 500;
       transition: filter 0.2s;
     }
 
     .sub-en {
-      font-size: 0.94rem;
-      color: #cbd5e1;
+      font-size: 0.9rem;
+      color: var(--text-dim);
       transition: filter 0.2s;
     }
 
@@ -165,98 +198,108 @@
       user-select: none;
     }
 
-    /* Compact Icon Toolbar */
-    .icon-toolbar {
+    .control-dock {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
       gap: 6px;
-      margin-top: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 10px;
+      flex-shrink: 0;
     }
 
-    .tool-btn {
-      background: var(--panel-alt);
+    .dock-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 10px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: all 0.15s;
+      transition: 0.15s;
     }
 
-    .tool-btn:hover { background: #334155; }
-    .tool-btn.on { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
-    .tool-btn.off-eye { opacity: 0.55; }
+    .icon-btn:hover { background: #26334d; border-color: rgba(255,255,255,0.2); }
+    .icon-btn.on {
+      background: var(--accent-glow);
+      border-color: var(--border-active);
+      color: var(--accent);
+    }
+    .icon-btn.dim { opacity: 0.48; }
 
-    /* Interactive Drawers (Breakdown / Puzzle / Blank Test) */
-    .drawer {
-      background: var(--panel);
-      border: 1px solid var(--border);
+    .study-drawer {
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-active);
       border-radius: 12px;
       padding: 12px 14px;
-      margin-top: 10px;
       display: none;
     }
 
-    .drawer.open { display: block; }
+    .study-drawer.open { display: block; }
 
-    .drawer-head {
+    .drawer-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--accent);
     }
 
-    .chip-wrap {
+    .chip-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
     }
 
     .word-chip {
-      background: var(--panel-alt);
+      background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
-      transition: 0.15s;
+      transition: 0.12s;
     }
 
-    .word-chip:hover { border-color: var(--accent); background: #334155; }
+    .word-chip:hover { border-color: var(--accent); background: #26334d; }
 
-    .meaning-box {
-      margin-top: 10px;
-      padding: 9px 12px;
-      background: #0f172a;
-      border-radius: 8px;
+    .meaning-strip {
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: var(--bg);
       border: 1px solid var(--border);
-      font-size: 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
 
-    .puzzle-slot {
-      min-height: 40px;
-      padding: 8px;
-      background: #0f172a;
-      border: 1px dashed #475569;
+    .puzzle-box {
+      min-height: 38px;
+      padding: 7px;
+      background: var(--bg);
+      border: 1px dashed rgba(255,255,255,0.2);
       border-radius: 8px;
       margin-bottom: 8px;
       display: flex;
@@ -265,118 +308,122 @@
     }
 
     .blank-input {
-      background: #0f172a;
+      background: var(--bg);
       border: 1px solid var(--accent);
       color: #fff;
       padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       width: 180px;
     }
 
-    /* Right Column Transcript Panel */
     .right-transcript {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
+      border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
-    .transcript-header {
-      padding: 10px 14px;
-      background: var(--panel-alt);
+    .transcript-bar {
+      padding: 10px 12px;
+      background: var(--surface-2);
       border-bottom: 1px solid var(--border);
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
     }
 
-    .lesson-select {
+    .lesson-picker {
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 10px;
-      font-size: 0.85rem;
-      max-width: 68%;
+      font-size: 0.84rem;
+      font-weight: 600;
+      flex: 1;
+      min-width: 0;
     }
 
-    .transcript-list {
+    .line-count {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .transcript-scroll {
       overflow-y: auto;
-      padding: 10px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 65vh;
+      flex: 1;
+      max-height: 62vh;
     }
 
-    @media (min-width: 900px) {
-      .transcript-list {
-        max-height: none;
-        flex: 1;
-      }
+    @media (min-width: 960px) {
+      .transcript-scroll { max-height: none; }
     }
 
-    .line-item {
+    .transcript-scroll::-webkit-scrollbar { width: 6px; }
+    .transcript-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
+    .t-card {
       padding: 9px 11px;
-      border-radius: 9px;
-      background: rgba(15, 23, 42, 0.55);
+      border-radius: 10px;
+      background: rgba(9, 13, 22, 0.55);
       border: 1px solid transparent;
       cursor: pointer;
-      transition: background 0.12s, border-color 0.12s;
+      transition: 0.14s;
     }
 
-    .line-item:hover {
-      background: var(--panel-alt);
+    .t-card:hover { background: var(--surface-2); }
+    .t-card.active {
+      background: var(--accent-glow);
+      border-color: var(--border-active);
     }
 
-    .line-item.active {
-      background: rgba(2, 132, 199, 0.22);
-      border-color: var(--accent);
-    }
-
-    .line-top {
+    .t-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
     }
 
-    .line-time {
-      font-size: 0.74rem;
-      color: var(--accent);
+    .t-jp {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .t-time {
+      font-size: 0.72rem;
       font-family: monospace;
+      color: var(--accent);
       background: rgba(56, 189, 248, 0.12);
       padding: 2px 6px;
       border-radius: 5px;
       flex-shrink: 0;
     }
 
-    .line-jp {
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: #fff;
-      flex: 1;
-    }
-
-    .line-romaji {
-      font-size: 0.82rem;
+    .t-romaji {
+      font-size: 0.8rem;
       color: var(--accent);
       margin-top: 2px;
     }
 
-    .line-en {
-      font-size: 0.83rem;
-      color: var(--muted);
+    .t-en {
+      font-size: 0.81rem;
+      color: var(--text-dim);
       margin-top: 2px;
     }
 
-    /* Importer Modal */
-    .modal-backdrop {
+    .modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -384,22 +431,22 @@
       z-index: 100;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-bg.open { display: flex; }
 
-    .modal-card {
-      background: var(--panel);
+    .modal-box {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       width: 100%;
-      max-width: 620px;
+      max-width: 600px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .modal-card input,
-    .modal-card textarea {
+    .modal-box input,
+    .modal-box textarea {
       width: 100%;
       background: var(--bg);
       color: var(--text);
@@ -410,115 +457,118 @@
       font-size: 0.9rem;
     }
 
-    .modal-card textarea {
-      min-height: 180px;
-      resize: vertical;
-    }
+    .modal-box textarea { min-height: 170px; resize: vertical; }
   </style>
 </head>
 <body>
 
 <header>
   <div class="brand">
-    <a href="index.html" class="btn">← N5 Lessons</a>
-    <span>🎬 KikuJP Video Immersion</span>
+    <a href="index.html" class="back-pill">← N5 Lessons</a>
+    <span>🎬 KikuJP Studio</span>
   </div>
   <div class="nav-actions">
-    <button class="btn primary" onclick="openModal()">+ Import Transcript</button>
-    <button class="btn" id="delete-lesson-btn" onclick="deleteCurrentCustomLesson()" style="display:none; color:#fca5a5;">🗑 Delete</button>
+    <button class="btn primary" onclick="openModal()">+ Import Video</button>
+    <button class="btn" id="delete-lesson-btn" onclick="deleteCurrentCustomLesson()" style="display:none; color:#fca5a5;">🗑</button>
   </div>
 </header>
 
-<main class="theater-wrap">
-  <!-- LEFT 62%: Video + Subtitles + Compact Icon Toolbar -->
-  <section class="left-stage">
-    <div class="video-box">
-      <div id="yt-player"></div>
+<main class="studio-grid">
+  <!-- LEFT 65%: Unified Cinema Frame + Fused Subtitles + Sleek Control Dock -->
+  <section class="left-cinema">
+    <div class="cinema-card">
+      <div class="video-ratio">
+        <div id="yt-player"></div>
+      </div>
+      <div class="fused-subtitles">
+        <div id="sub-jp" class="sub-jp">読み込み中...</div>
+        <div id="sub-romaji" class="sub-romaji">yomikomi chuu...</div>
+        <div id="sub-en" class="sub-en">Loading subtitles...</div>
+      </div>
     </div>
 
-    <div class="sub-stage">
-      <div id="sub-jp" class="sub-jp">読み込み中...</div>
-      <div id="sub-romaji" class="sub-romaji">yomikomi chuu...</div>
-      <div id="sub-en" class="sub-en">Loading subtitles...</div>
-    </div>
+    <div class="control-dock">
+      <div class="dock-group">
+        <button class="icon-btn" title="Previous Line" onclick="prevLine()">⏮</button>
+        <button class="icon-btn" title="Replay Line" onclick="repeatLine()">🔁</button>
+        <button class="icon-btn" id="btn-loop" title="Auto-Loop Line" onclick="toggleLoop()">🔂</button>
+        <button class="icon-btn" title="Next Line" onclick="nextLine()">⏭</button>
+        <button class="icon-btn" id="btn-speed" title="Playback Speed" onclick="cycleSpeed()">1.0x</button>
+      </div>
 
-    <!-- Compact Icon Toolbar -->
-    <div class="icon-toolbar">
-      <button class="tool-btn" title="Previous Line" onclick="prevLine()">⏮</button>
-      <button class="tool-btn" title="Replay Current Line" onclick="repeatLine()">🔁</button>
-      <button class="tool-btn" id="btn-loop" title="Auto-Loop Current Line" onclick="toggleLoop()">🔂</button>
-      <button class="tool-btn" title="Next Line" onclick="nextLine()">⏭</button>
-      <button class="tool-btn" id="btn-speed" title="Playback Speed" onclick="cycleSpeed()">1.0x</button>
+      <div class="dock-group">
+        <button class="icon-btn" id="btn-eye-jp" onclick="toggleVis('jp')">👁️ JP</button>
+        <button class="icon-btn" id="btn-eye-romaji" onclick="toggleVis('romaji')">👁️ Romaji</button>
+        <button class="icon-btn" id="btn-eye-en" onclick="toggleVis('en')">👁️ EN</button>
+      </div>
 
-      <button class="tool-btn" id="btn-eye-jp" title="Toggle Japanese" onclick="toggleVis('jp')">👁️ JP</button>
-      <button class="tool-btn" id="btn-eye-romaji" title="Toggle Romaji" onclick="toggleVis('romaji')">👁️ Romaji</button>
-      <button class="tool-btn" id="btn-eye-en" title="Toggle English" onclick="toggleVis('en')">👁️ EN</button>
-
-      <button class="tool-btn" id="btn-breakdown" title="Word-by-Word Breakdown" onclick="toggleDrawer('breakdown')">🧩 Breakdown</button>
-      <button class="tool-btn" id="btn-puzzle" title="Sentence Puzzle" onclick="toggleDrawer('puzzle')">🔀 Puzzle</button>
-      <button class="tool-btn" id="btn-blank" title="Listening Blank Test" onclick="toggleDrawer('blank')">❓ Blank</button>
+      <div class="dock-group">
+        <button class="icon-btn" id="btn-breakdown" onclick="toggleDrawer('breakdown')">🧩 Words</button>
+        <button class="icon-btn" id="btn-puzzle" onclick="toggleDrawer('puzzle')">🔀 Puzzle</button>
+        <button class="icon-btn" id="btn-blank" onclick="toggleDrawer('blank')">❓ Blank</button>
+      </div>
     </div>
 
     <!-- Word Breakdown Drawer -->
-    <div class="drawer" id="drawer-breakdown">
-      <div class="drawer-head">
-        <span>🧩 Tap any word for meaning & audio</span>
-        <button class="tool-btn" onclick="speakJP(currentJP())">🔊 Sentence</button>
+    <div class="study-drawer" id="drawer-breakdown">
+      <div class="drawer-top">
+        <span>🧩 Tap any word for meaning & pronunciation</span>
+        <button class="icon-btn" onclick="speakJP(currentJP())">🔊 Sentence</button>
       </div>
-      <div class="chip-wrap" id="breakdown-chips"></div>
-      <div class="meaning-box" id="meaning-box" style="display:none;">
+      <div class="chip-row" id="breakdown-chips"></div>
+      <div class="meaning-strip" id="meaning-box" style="display:none;">
         <div id="meaning-text">Tap a word above...</div>
         <button class="btn primary" id="save-word-btn" onclick="saveCurrentTappedWord()">+ Save</button>
       </div>
     </div>
 
     <!-- Sentence Puzzle Drawer -->
-    <div class="drawer" id="drawer-puzzle">
-      <div class="drawer-head">
-        <span>🔀 Rebuild the Japanese sentence</span>
-        <button class="tool-btn" onclick="buildPuzzle()">Reset</button>
+    <div class="study-drawer" id="drawer-puzzle">
+      <div class="drawer-top">
+        <span>🔀 Rebuild the sentence in order</span>
+        <button class="icon-btn" onclick="buildPuzzle()">Reset</button>
       </div>
-      <div class="puzzle-slot" id="puzzle-answer"></div>
-      <div class="chip-wrap" id="puzzle-pool"></div>
-      <div id="puzzle-status" style="margin-top:8px; font-size:0.86rem; font-weight:600;"></div>
+      <div class="puzzle-box" id="puzzle-answer"></div>
+      <div class="chip-row" id="puzzle-pool"></div>
+      <div id="puzzle-status" style="margin-top:6px; font-size:0.84rem; font-weight:600;"></div>
     </div>
 
     <!-- Listening Blank Drawer -->
-    <div class="drawer" id="drawer-blank">
-      <div class="drawer-head">
-        <span>❓ Listen & fill the missing word</span>
-        <button class="tool-btn" onclick="repeatLine()">🔊 Replay</button>
+    <div class="study-drawer" id="drawer-blank">
+      <div class="drawer-top">
+        <span>❓ Listen and fill the missing word</span>
+        <button class="icon-btn" onclick="repeatLine()">🔊 Replay</button>
       </div>
-      <div id="blank-prompt" style="font-size:1.05rem; font-weight:700; margin-bottom:8px;"></div>
+      <div id="blank-prompt" style="font-size:1.02rem; font-weight:700; margin-bottom:8px;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <input type="text" id="blank-input" class="blank-input" placeholder="Type Japanese..." />
         <button class="btn primary" onclick="checkBlank()">Check</button>
         <button class="btn" onclick="revealBlank()">Reveal</button>
-        <span id="blank-feedback" style="font-size:0.86rem; font-weight:600;"></span>
+        <span id="blank-feedback" style="font-size:0.84rem; font-weight:600;"></span>
       </div>
     </div>
   </section>
 
-  <!-- RIGHT 38%: Full Clickable Transcript -->
+  <!-- RIGHT 35%: Full Clickable Transcript -->
   <aside class="right-transcript">
-    <div class="transcript-header">
-      <select id="lesson-select" class="lesson-select" onchange="selectLesson(this.value)"></select>
-      <span id="line-counter" style="font-size:0.8rem; color:var(--muted);">0 lines</span>
+    <div class="transcript-bar">
+      <select id="lesson-select" class="lesson-picker" onchange="selectLesson(this.value)"></select>
+      <span id="line-counter" class="line-count">0 lines</span>
     </div>
-    <div class="transcript-list" id="transcript-list"></div>
+    <div class="transcript-scroll" id="transcript-list"></div>
   </aside>
 </main>
 
 <!-- Import Transcript Modal -->
-<div class="modal-backdrop" id="import-modal">
-  <div class="modal-card">
+<div class="modal-bg" id="import-modal">
+  <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <h3>📥 Import YouTube Video & Transcript</h3>
       <button class="btn" onclick="closeModal()">✕</button>
     </div>
-    <input type="text" id="imp-title" placeholder="Lesson Title (e.g., Yuta — Street Interview #1)" />
+    <input type="text" id="imp-title" placeholder="Lesson Title (e.g., Yuta — Street Interview)" />
     <input type="text" id="imp-url" placeholder="YouTube URL or Video ID (e.g., https://youtu.be)" />
-    <textarea id="imp-raw" placeholder="Paste full YouTube transcript here (supports timestamps, multi-line transcripts, and English-before-Japanese or Japanese-before-English order)..."></textarea>
+    <textarea id="imp-raw" placeholder="Paste full YouTube transcript here (supports any timestamp format like 0:05, 00:05, [0:05 - 0:10], or inline timestamps)..."></textarea>
     <div style="display:flex; justify-content:flex-end; gap:8px;">
       <button class="btn" onclick="closeModal()">Cancel</button>
       <button class="btn primary" onclick="importTranscript()">Save & Play</button>
@@ -527,7 +577,6 @@
 </div>
 
 <script>
-  // Built-in starter lesson
   const DEFAULT_LESSONS = [
     {
       id: "builtin-park",
@@ -544,7 +593,6 @@
     }
   ];
 
-  // Offline Kana -> Romaji converter
   const KANA_MAP = {
     "きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho",
     "ちゃ":"cha","ちゅ":"chu","ちょ":"cho","にゃ":"nya","にゅ":"nyu","にょ":"nyo",
@@ -619,69 +667,94 @@
     return out.replace(/\s+/g, " ").trim();
   }
 
-  // Detect Japanese script (Hiragana, Katakana, Kanji)
   const JP_REGEX = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/;
   function hasJapanese(str) {
     return JP_REGEX.test(str || "");
   }
 
-  // Smart JP-First Transcript Parser (handles multi-line & English-before-Japanese)
+  // Convert any timestamp string (e.g. "1:05", "01:02:15", "0:12.5") into seconds
+  function timeStrToSeconds(ts) {
+    const clean = ts.replace(/[^\d:.]/g, "").split(".")[0];
+    const parts = clean.split(":").map(Number);
+    if (parts.some(isNaN)) return 0;
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    return parts[0] || 0;
+  }
+
+  // Clean Timestamp + JP-First Transcript Parser
   function parseTranscript(rawText) {
     const rawLines = rawText
       .split(/\r?\n/)
       .map(l => l.trim())
       .filter(Boolean);
 
-    const timeRegex = /^(?:\[)?(\d{1,2}:)?(\d{1,2}):(\d{2})(?:\.\d+)?(?:\])?$/;
-    const inlineTimeRegex = /^(?:\[)?((?:\d{1,2}:)?\d{1,2}:\d{2})(?:\])?\s+(.+)$/;
+    // Matches standalone timestamp lines like "0:05", "[0:05]", "0:05 - 0:10", "00:01:23"
+    const pureTimeRegex = /^[\[\(]?\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)\s*(?:[-–—>to]+\s*(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)?\s*[\]\)]?$/i;
+
+    // Matches inline timestamp at start of line like "0:05 こんにちは" or "[0:05 - 0:10] Hello"
+    const inlineTimeRegex = /^[\[\(]?\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)\s*(?:[-–—>to]+\s*(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)?\s*[\]\)]?\s+(.+)$/i;
+
+    // Strips any leftover timestamps inside text segments
+    const strayTimeStripper = /[\[\(]?\b(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?\b[\]\)]?/g;
 
     const blocks = [];
     let current = null;
 
     for (const line of rawLines) {
-      const pureTime = line.match(timeRegex);
-      if (pureTime) {
-        if (current) blocks.push(current);
-        const hrs = pureTime[1] ? parseInt(pureTime[1].replace(":", ""), 10) : 0;
-        const mins = parseInt(pureTime[2], 10);
-        const secs = parseInt(pureTime[3], 10);
-        current = { time: hrs * 3600 + mins * 60 + secs, texts: [] };
+      // Skip SRT sequence numbers (e.g. "1", "2", "3" on their own line before a timestamp)
+      if (/^\d+$/.test(line) && blocks.length >= 0) {
+        continue;
+      }
+
+      const pureMatch = line.match(pureTimeRegex);
+      if (pureMatch) {
+        if (current && current.texts.length) blocks.push(current);
+        current = { time: timeStrToSeconds(pureMatch[1]), texts: [] };
         continue;
       }
 
       const inlineMatch = line.match(inlineTimeRegex);
       if (inlineMatch) {
-        if (current) blocks.push(current);
-        const parts = inlineMatch[1].split(":").map(Number);
-        const seconds = parts.length === 3
-          ? parts[0] * 3600 + parts[1] * 60 + parts[2]
-          : parts[0] * 60 + parts[1];
-        current = { time: seconds, texts: [inlineMatch[2].trim()] };
+        if (current && current.texts.length) blocks.push(current);
+        const cleanedText = inlineMatch[2].replace(strayTimeStripper, "").trim();
+        current = {
+          time: timeStrToSeconds(inlineMatch[1]),
+          texts: cleanedText ? [cleanedText] : []
+        };
         continue;
       }
+
+      const cleanLine = line.replace(strayTimeStripper, "").trim();
+      if (!cleanLine) continue;
 
       if (!current) {
         current = { time: blocks.length * 4, texts: [] };
       }
-      current.texts.push(line);
+      current.texts.push(cleanLine);
     }
-    if (current) blocks.push(current);
 
-    return blocks.map((blk, idx) => {
+    if (current && current.texts.length) blocks.push(current);
+
+    // Ensure timestamps are monotonically non-decreasing so active line highlight never jumps backward
+    let lastTime = 0;
+    for (const blk of blocks) {
+      if (blk.time < lastTime) blk.time = lastTime;
+      lastTime = blk.time;
+    }
+
+    return blocks.map(blk => {
       const jpParts = [];
       const enParts = [];
 
       for (const seg of blk.texts) {
-        // Check if single line mixes English and Japanese inline (e.g., "Hello! こんにちは！")
         if (hasJapanese(seg) && /[A-Za-z]{3,}/.test(seg)) {
           const firstJpIdx = seg.search(JP_REGEX);
           const before = seg.slice(0, firstJpIdx).trim();
           const after = seg.slice(firstJpIdx).trim();
 
-          // If Japanese appears later after substantial English prose, split them cleanly
           if (before.length > 2 && /[A-Za-z]{2,}/.test(before)) {
             enParts.push(before);
-            // Check if trailing English follows Japanese
             const trailingEn = after.match(/^([^\x00-\x7F\s]+[\u3000-\u303F\uFF00-\uFFEF\s\u3040-\u30FF\u4E00-\u9FAF]+)\s+([A-Za-z].+)$/);
             if (trailingEn) {
               jpParts.push(trailingEn[1].trim());
@@ -702,15 +775,10 @@
       const jp = jpParts.join(" ").trim() || enParts.join(" ").trim();
       const en = jpParts.length ? enParts.join(" ").trim() : "";
 
-      return {
-        time: blk.time,
-        jp,
-        en
-      };
+      return { time: blk.time, jp, en };
     }).filter(item => item.jp);
   }
 
-  // App State
   let lessons = [];
   let activeLesson = null;
   let activeIndex = 0;
@@ -756,13 +824,13 @@
     const list = document.getElementById("transcript-list");
     document.getElementById("line-counter").textContent = `${activeLesson.lines.length} lines`;
     list.innerHTML = activeLesson.lines.map((line, i) => `
-      <div class="line-item ${i === activeIndex ? "active" : ""}" id="tline-${i}" onclick="jumpToLine(${i})">
-        <div class="line-top">
-          <div class="line-jp">${escapeHtml(line.jp)}</div>
-          <span class="line-time">${formatTime(line.time)}</span>
+      <div class="t-card ${i === activeIndex ? "active" : ""}" id="tline-${i}" onclick="jumpToLine(${i})">
+        <div class="t-top">
+          <div class="t-jp">${escapeHtml(line.jp)}</div>
+          <span class="t-time">${formatTime(line.time)}</span>
         </div>
-        <div class="line-romaji">${escapeHtml(toRomaji(line.jp))}</div>
-        ${line.en ? `<div class="line-en">${escapeHtml(line.en)}</div>` : ""}
+        <div class="t-romaji">${escapeHtml(toRomaji(line.jp))}</div>
+        ${line.en ? `<div class="t-en">${escapeHtml(line.en)}</div>` : ""}
       </div>
     `).join("");
   }
@@ -776,7 +844,7 @@
     document.getElementById("sub-romaji").textContent = toRomaji(line.jp);
     document.getElementById("sub-en").textContent = line.en || "—";
 
-    document.querySelectorAll(".line-item").forEach((el, i) => {
+    document.querySelectorAll(".t-card").forEach((el, i) => {
       el.classList.toggle("active", i === activeIndex);
     });
 
@@ -820,10 +888,9 @@
   function toggleVis(key) {
     vis[key] = !vis[key];
     document.getElementById(`sub-${key}`).classList.toggle("blurred", !vis[key]);
-    document.getElementById(`btn-eye-${key}`).classList.toggle("off-eye", !vis[key]);
+    document.getElementById(`btn-eye-${key}`).classList.toggle("dim", !vis[key]);
   }
 
-  // Drawers
   function toggleDrawer(name) {
     activeDrawer = activeDrawer === name ? null : name;
     ["breakdown", "puzzle", "blank"].forEach(d => {
@@ -901,7 +968,6 @@
     setTimeout(() => { btn.textContent = "+ Save"; }, 1200);
   }
 
-  // Sentence Puzzle
   let puzzleWords = [];
   let chosenWords = [];
 
@@ -942,7 +1008,6 @@
     renderPuzzle(pool);
   }
 
-  // Blank Listening Test
   function buildBlank() {
     const words = segmentJapanese(currentJP());
     if (!words.length) return;
@@ -981,7 +1046,6 @@
     window.speechSynthesis.speak(u);
   }
 
-  // Import / Delete Modal
   function openModal() { document.getElementById("import-modal").classList.add("open"); }
   function closeModal() { document.getElementById("import-modal").classList.remove("open"); }
 
@@ -1046,7 +1110,6 @@
     return String(str).replace(/'/g, "\\'");
   }
 
-  // YouTube IFrame API Loader (concatenated URL for safe parsing)
   const tag = document.createElement("script");
   tag.src = "https://www." + "youtube" + ".com/iframe_api";
   document.head.appendChild(tag);
@@ -1061,7 +1124,6 @@
     });
   };
 
-  // Sync subtitles every 250ms
   setInterval(() => {
     if (!playerReady || !player || !player.getCurrentTime || !activeLesson) return;
     if (player.getPlayerState && player.getPlayerState() !== YT.PlayerState.PLAYING) return;
