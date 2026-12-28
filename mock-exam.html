@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KikuJP — JLPT N5 Mock Exam</title>
+  <title>FarhadJP — JLPT N5 Mock Exam (With Listening)</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#090d16">
   <style>
     :root {
       --bg: #090d16;
@@ -20,7 +23,6 @@
       --success-bg: rgba(34, 197, 94, 0.14);
       --danger: #ef4444;
       --danger-bg: rgba(239, 68, 68, 0.14);
-      --warning: #f59e0b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -113,7 +115,6 @@
     }
     .btn.primary:hover { filter: brightness(1.08); }
 
-    /* Setup Screen */
     .setup-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -166,7 +167,6 @@
       font-weight: 600;
     }
 
-    /* Active Exam Header Bar */
     .exam-hud {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -209,8 +209,26 @@
       margin-bottom: 10px;
     }
 
+    /* Listening Audio Box */
+    .listening-stage {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.18), rgba(15, 23, 42, 0.9));
+      border: 1px solid var(--border-active);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .listening-stage.active {
+      display: flex;
+    }
+
     .q-prompt {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 700;
       color: #fff;
       margin-bottom: 6px;
@@ -301,7 +319,6 @@
       outline: 2px solid #fff;
     }
 
-    /* Results & Review */
     .score-hero {
       text-align: center;
       padding: 12px 0 20px;
@@ -329,7 +346,7 @@
 
     .breakdown-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin-bottom: 20px;
     }
@@ -361,9 +378,10 @@
     <a href="index.html" class="pill-link">← N5 Lessons</a>
     <span>🎓 JLPT N5 Mock Exam</span>
   </div>
-  <div style="display:flex; gap:8px;">
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
     <a href="grammar-practice.html" class="pill-link">✍️ Grammar</a>
     <a href="videos.html" class="pill-link">🎬 Videos</a>
+    <a href="roadmap.html" class="pill-link">🧭 Roadmap</a>
   </div>
 </header>
 
@@ -372,21 +390,21 @@
   <section id="setup-view" class="card">
     <h1 style="font-size:1.35rem; margin-bottom:6px;">🎓 JLPT N5 Comprehensive Mock Exam</h1>
     <p style="font-size:0.9rem; color:var(--text-dim);">
-      Tests your <strong>Vocabulary (語彙)</strong>, <strong>Kanji (漢字)</strong>, and <strong>Grammar (文法)</strong> together in one timed simulation.
+      Tests <strong>Vocabulary (語彙)</strong>, <strong>Kanji (漢字)</strong>, <strong>Grammar (文法)</strong>, and <strong>Listening Comprehension (聴解)</strong> together in one exam.
     </p>
 
     <div class="setup-grid">
-      <div class="mode-box selected" id="mode-15" onclick="pickCount(15)">
-        <div class="mode-title">⚡ Quick Drill — 15 Questions</div>
-        <div class="mode-desc">5 Vocab + 5 Kanji + 5 Grammar (~10 mins)</div>
+      <div class="mode-box selected" id="mode-16" onclick="pickCount(16)">
+        <div class="mode-title">⚡ Quick Drill — 16 Questions</div>
+        <div class="mode-desc">4 Vocab + 4 Kanji + 4 Grammar + 4 Listening</div>
       </div>
-      <div class="mode-box" id="mode-30" onclick="pickCount(30)">
-        <div class="mode-title">📘 Standard Mock — 30 Questions</div>
-        <div class="mode-desc">10 Vocab + 10 Kanji + 10 Grammar (~25 mins)</div>
+      <div class="mode-box" id="mode-32" onclick="pickCount(32)">
+        <div class="mode-title">📘 Standard Mock — 32 Questions</div>
+        <div class="mode-desc">8 Vocab + 8 Kanji + 8 Grammar + 8 Listening</div>
       </div>
       <div class="mode-box" id="mode-50" onclick="pickCount(50)">
         <div class="mode-title">🏆 Full JLPT Sim — 50 Questions</div>
-        <div class="mode-desc">20 Vocab + 15 Kanji + 15 Grammar (~45 mins)</div>
+        <div class="mode-desc">15 Vocab + 12 Kanji + 13 Grammar + 10 Listening</div>
       </div>
     </div>
 
@@ -422,7 +440,7 @@
   <section id="exam-view" style="display:none;">
     <div class="exam-hud">
       <div>
-        <strong id="hud-progress">Question 1 of 15</strong>
+        <strong id="hud-progress">Question 1 of 16</strong>
         <span id="hud-answered" style="font-size:0.82rem; color:var(--text-dim); margin-left:8px;">(0 answered)</span>
       </div>
       <div style="display:flex; align-items:center; gap:10px;">
@@ -437,8 +455,21 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <span class="section-tag" id="q-section-tag">Section 1 • Vocabulary</span>
-        <button class="btn" id="q-audio-btn" onclick="speakCurrentQ()" style="padding:5px 10px; font-size:0.8rem;">🔊 Listen</button>
+        <button class="btn" id="q-audio-btn" onclick="speakCurrentQ(0.9)" style="padding:5px 10px; font-size:0.8rem;">🔊 Listen</button>
       </div>
+
+      <!-- Dedicated Listening Comprehension Player -->
+      <div class="listening-stage" id="listening-stage">
+        <div>
+          <div style="font-weight:700; font-size:0.98rem;">🎧 Listen carefully to the Japanese audio</div>
+          <div style="font-size:0.82rem; color:var(--text-dim);">Japanese text is hidden during listening questions—use the buttons to replay.</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn primary" onclick="speakCurrentQ(0.92)">🔊 Normal Speed</button>
+          <button class="btn" onclick="speakCurrentQ(0.68)">🐢 Slow Speed</button>
+        </div>
+      </div>
+
       <div class="q-prompt" id="q-prompt">Loading question...</div>
       <div class="q-sub" id="q-sub">Choose the best answer below:</div>
 
@@ -458,22 +489,26 @@
     <div class="card">
       <div class="score-hero">
         <div id="pass-badge" class="pass-badge pass">PASSED (JLPT N5 LEVEL)</div>
-        <div class="big-score" id="final-score">0 / 15</div>
+        <div class="big-score" id="final-score">0 / 16</div>
         <div id="final-percent" style="color:var(--text-dim); font-size:0.92rem;">0% Accuracy</div>
       </div>
 
       <div class="breakdown-grid">
         <div class="stat-tile">
           <div style="font-size:0.8rem; color:var(--text-dim);">語彙 Vocabulary</div>
-          <div id="stat-vocab" style="font-size:1.3rem; font-weight:800; color:#fff; margin-top:4px;">0 / 0</div>
+          <div id="stat-vocab" style="font-size:1.25rem; font-weight:800; color:#fff; margin-top:4px;">0 / 0</div>
         </div>
         <div class="stat-tile">
           <div style="font-size:0.8rem; color:var(--text-dim);">漢字 Kanji</div>
-          <div id="stat-kanji" style="font-size:1.3rem; font-weight:800; color:#fff; margin-top:4px;">0 / 0</div>
+          <div id="stat-kanji" style="font-size:1.25rem; font-weight:800; color:#fff; margin-top:4px;">0 / 0</div>
         </div>
         <div class="stat-tile">
           <div style="font-size:0.8rem; color:var(--text-dim);">文法 Grammar</div>
-          <div id="stat-grammar" style="font-size:1.3rem; font-weight:800; color:#fff; margin-top:4px;">0 / 0</div>
+          <div id="stat-grammar" style="font-size:1.25rem; font-weight:800; color:#fff; margin-top:4px;">0 / 0</div>
+        </div>
+        <div class="stat-tile">
+          <div style="font-size:0.8rem; color:var(--text-dim);">聴解 Listening</div>
+          <div id="stat-listening" style="font-size:1.25rem; font-weight:800; color:#fff; margin-top:4px;">0 / 0</div>
         </div>
       </div>
 
@@ -482,13 +517,12 @@
         <button class="btn" onclick="backToSetup()">⚙️ Change Settings</button>
       </div>
 
-      <h3 style="font-size:1.05rem; margin-bottom:12px;">📋 Question-by-Question Review</h3>
+      <h3 style="font-size:1.05rem; margin-bottom:12px;">📋 Question-by-Question Review (With Transcripts)</h3>
       <div id="review-list"></div>
     </div>
   </section>
 </main>
 
-<!-- Load Existing Vocab, Kanji & Grammar Data -->
 <script src="vocab-data.js"></script>
 <script src="vocab-data-2.js"></script>
 <script src="vocab-data-3.js"></script>
@@ -497,7 +531,6 @@
 <script src="grammar-data-2.js"></script>
 
 <script>
-  // Built-in fallback N5 Kanji bank in case external kanji array uses custom variable names
   const CORE_N5_KANJI = [
     { kanji: "日", reading: "にち / ひ", en: "day / sun", lesson: 1 },
     { kanji: "本", reading: "ほん / もと", en: "book / origin", lesson: 1 },
@@ -551,17 +584,37 @@
     { kanji: "友", reading: "とも / ゆう", en: "friend", lesson: 5 }
   ];
 
-  // Auto-harvest all vocabulary & kanji from loaded global scripts
+  // Built-in situational JLPT N5 Listening Dialogues
+  const CORE_LISTENING_ITEMS = [
+    { lesson: 1, audio: "はじめまして。わたしは マイク・ミラーです。アメリカから きました。", question: "Where is Mike Miller from?", answer: "America", distractors: ["Japan", "Germany", "Thailand"] },
+    { lesson: 2, audio: "すみません。この かさは いくらですか。 — せんごひゃくえんです。", question: "How much is the umbrella?", answer: "1,500 yen", distractors: ["500 yen", "150 yen", "5,000 yen"] },
+    { lesson: 3, audio: "すみません、おてあらいは どこですか。 — あそこです。エレベーターの となりです。", question: "Where is the restroom?", answer: "Next to the elevator", distractors: ["On the second floor", "In front of the station", "Inside the cafeteria"] },
+    { lesson: 4, audio: "まいあさ ろくじはんに おきて、しちじに あさごはんを たべます。", question: "What time does the speaker wake up?", answer: "6:30 AM", distractors: ["7:00 AM", "6:00 AM", "7:30 AM"] },
+    { lesson: 5, audio: "にちようびに ともだちと でんしゃで きょうとへ いきます。", question: "How is the speaker going to Kyoto?", answer: "By train", distractors: ["By bus", "By car", "On foot"] },
+    { lesson: 6, audio: "いっしょに ひるごはんを たべませんか。 — ええ、いいですね。たべましょう。", question: "What are they going to do together?", answer: "Eat lunch", distractors: ["Watch a movie", "Drink coffee", "Play tennis"] },
+    { lesson: 7, audio: "たんじょうびに ははに あたらしい とけいを もらいました。", question: "What did the speaker receive from their mother?", answer: "A new watch", distractors: ["A flower", "A book", "A shirt"] },
+    { lesson: 8, audio: "ならは とても しずかで、きれいな まちです。", question: "How does the speaker describe Nara?", answer: "Quiet and pretty", distractors: ["Lively and noisy", "Big and expensive", "Cold and boring"] },
+    { lesson: 9, audio: "じかんが ありませんから、きょうは しんぶんを よみません。", question: "Why isn't the speaker reading the newspaper today?", answer: "Because they don't have time", distractors: ["Because they don't have money", "Because it's too difficult", "Because they are sick"] },
+    { lesson: 10, audio: "つくえの うえに しゃしんと かぎが あります。", question: "What is on top of the desk?", answer: "A photo and a key", distractors: ["A cat and a bag", "A book and a pen", "A phone and a cup"] },
+    { lesson: 12, audio: "ひこうきは しんかんせんより はやいですが、たかいです。", question: "What is true about the airplane?", answer: "Faster than the bullet train, but expensive", distractors: ["Cheaper than the bullet train", "Slower than a bicycle", "Free on Sundays"] },
+    { lesson: 13, audio: "なつやすみに ほっかいどうへ いきたいです。", question: "Where does the speaker want to go during summer vacation?", answer: "Hokkaido", distractors: ["Okinawa", "Tokyo", "Osaka"] },
+    { lesson: 14, audio: "あめが ふって いますから、かさを もって いきます。", question: "What is the weather like right now?", answer: "It is raining", distractors: ["It is sunny", "It is snowing", "It is very windy"] },
+    { lesson: 15, audio: "びじゅつかんの なかで しゃしんを とっては いけません。", question: "What is prohibited inside the museum?", answer: "Taking photos", distractors: ["Speaking quietly", "Walking", "Sitting down"] },
+    { lesson: 17, audio: "あしたは にちようびですから、かいしゃへ いかなくても いいです。", question: "What does the speaker say about tomorrow?", answer: "They don't have to go to the company", distractors: ["They must work overtime", "They have a test tomorrow", "They must wake up at 5 AM"] },
+    { lesson: 19, audio: "ふじさんに のぼったことが ありますが、とても さむかったです。", question: "What experience does the speaker have?", answer: "Climbing Mt. Fuji", distractors: ["Living in France", "Driving a bus", "Eating raw fish"] },
+    { lesson: 21, audio: "あしたは たぶん あめが ふると おもいます。", question: "What does the speaker think about tomorrow?", answer: "It will probably rain", distractors: ["It will be very hot", "The train will be late", "The store will be closed"] },
+    { lesson: 24, audio: "やまださんが くるまで えきまで おくって くれました。", question: "How did Mr. Yamada help the speaker?", answer: "Drove them to the station", distractors: ["Lent them money", "Taught them kanji", "Cooked dinner"] },
+    { lesson: 25, audio: "おかねが あったら、にほんへ りょこうしたいです。", question: "What will the speaker do if they have money?", answer: "Travel to Japan", distractors: ["Buy a new house", "Quit their job", "Study French"] }
+  ];
+
   function harvestData() {
     const vocabList = [];
     const kanjiList = [...CORE_N5_KANJI];
 
-    // Inspect window globals for lesson vocabulary arrays/objects
     Object.keys(window).forEach(key => {
       const val = window[key];
       if (!val || typeof val !== "object") return;
 
-      // Case A: Object keyed by lesson numbers { 1: [...], 2: [...] }
       if (!Array.isArray(val) && key !== "KIKU_GRAMMAR_DATA") {
         Object.entries(val).forEach(([k, arr]) => {
           const lNum = parseInt(k, 10);
@@ -588,7 +641,6 @@
         });
       }
 
-      // Case B: Flat array of vocab or kanji objects
       if (Array.isArray(val)) {
         val.forEach(item => {
           if (!item || typeof item !== "object") return;
@@ -612,7 +664,6 @@
       }
     });
 
-    // Fallback vocab if vocab-data files weren't loaded yet
     if (vocabList.length < 20) {
       const grammarData = window.KIKU_GRAMMAR_DATA || {};
       Object.entries(grammarData).forEach(([lNum, data]) => {
@@ -627,7 +678,7 @@
     return { vocabList, kanjiList };
   }
 
-  let selectedCount = 15;
+  let selectedCount = 16;
   let examQuestions = [];
   let userAnswers = [];
   let currentIdx = 0;
@@ -636,7 +687,7 @@
 
   function pickCount(n) {
     selectedCount = n;
-    [15, 30, 50].forEach(c => {
+    [16, 32, 50].forEach(c => {
       document.getElementById(`mode-${c}`).classList.toggle("selected", c === n);
     });
   }
@@ -654,18 +705,22 @@
     return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
   }
 
-  function speakJP(text) {
+  function escapeAttr(str) {
+    return String(str).replace(/'/g, "\\'");
+  }
+
+  function speakJP(text, rate = 0.9) {
     if (!text || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "ja-JP";
-    u.rate = 0.9;
+    u.rate = rate;
     window.speechSynthesis.speak(u);
   }
 
-  function speakCurrentQ() {
+  function speakCurrentQ(rate = 0.9) {
     const q = examQuestions[currentIdx];
-    if (q && q.speakText) speakJP(q.speakText);
+    if (q && q.speakText) speakJP(q.speakText, rate);
   }
 
   function generateExam() {
@@ -677,15 +732,15 @@
     const filteredVocab = vocabList.filter(v => v.lesson <= maxLesson);
     const filteredKanji = kanjiList.filter(k => k.lesson <= maxLesson);
 
-    const counts = selectedCount === 15
-      ? { vocab: 5, kanji: 5, grammar: 5 }
-      : selectedCount === 30
-        ? { vocab: 10, kanji: 10, grammar: 10 }
-        : { vocab: 20, kanji: 15, grammar: 15 };
+    const counts = selectedCount === 16
+      ? { vocab: 4, kanji: 4, grammar: 4, listening: 4 }
+      : selectedCount === 32
+        ? { vocab: 8, kanji: 8, grammar: 8, listening: 8 }
+        : { vocab: 15, kanji: 12, grammar: 13, listening: 10 };
 
     const questions = [];
 
-    // 1. VOCABULARY QUESTIONS
+    // 1. VOCABULARY
     const vPool = shuffle(filteredVocab.length >= 4 ? filteredVocab : vocabList);
     for (let i = 0; i < Math.min(counts.vocab, vPool.length); i++) {
       const item = vPool[i];
@@ -717,7 +772,7 @@
       }
     }
 
-    // 2. KANJI QUESTIONS
+    // 2. KANJI
     const kPool = shuffle(filteredKanji.length >= 4 ? filteredKanji : kanjiList);
     for (let i = 0; i < Math.min(counts.kanji, kPool.length); i++) {
       const item = kPool[i];
@@ -749,7 +804,7 @@
       }
     }
 
-    // 3. GRAMMAR QUESTIONS
+    // 3. GRAMMAR
     const gBank = [];
     for (let l = 1; l <= maxLesson; l++) {
       const gLesson = grammarData[l];
@@ -766,9 +821,51 @@
         });
       });
     }
+    questions.push(...shuffle(gBank).slice(0, counts.grammar));
 
-    const gPicked = shuffle(gBank).slice(0, counts.grammar);
-    questions.push(...gPicked);
+    // 4. LISTENING COMPREHENSION (聴解)
+    const listeningPool = [];
+
+    // Add situational dialogues within lesson range
+    CORE_LISTENING_ITEMS.filter(item => item.lesson <= maxLesson).forEach(item => {
+      listeningPool.push({
+        section: "listening",
+        sectionLabel: "Section 4 • Listening Comprehension (聴解)",
+        prompt: item.question,
+        sub: "Listen to the spoken Japanese dialogue and select the accurate answer:",
+        choices: shuffle([item.answer, ...item.distractors]),
+        answer: item.answer,
+        speakText: item.audio,
+        transcript: item.audio
+      });
+    });
+
+    // Also build sentence-dictation listening questions from lesson grammar examples
+    const allLessonExamples = [];
+    for (let l = 1; l <= maxLesson; l++) {
+      const gLesson = grammarData[l];
+      if (!gLesson) continue;
+      (gLesson.points || []).forEach(pt => {
+        (pt.examples || []).forEach(ex => allLessonExamples.push(ex));
+      });
+    }
+
+    shuffle(allLessonExamples).forEach(ex => {
+      if (allLessonExamples.length < 4) return;
+      const wrongEn = shuffle(allLessonExamples.filter(x => x.en !== ex.en)).slice(0, 3).map(x => x.en);
+      listeningPool.push({
+        section: "listening",
+        sectionLabel: "Section 4 • Listening Comprehension (聴解)",
+        prompt: "What did the speaker just say in Japanese?",
+        sub: "Tap Normal Speed or Slow Speed above to listen:",
+        choices: shuffle([ex.en, ...wrongEn]),
+        answer: ex.en,
+        speakText: ex.jp,
+        transcript: `${ex.jp} (${ex.romaji})`
+      });
+    });
+
+    questions.push(...shuffle(listeningPool).slice(0, counts.listening));
 
     return questions;
   }
@@ -792,7 +889,7 @@
     const timerEl = document.getElementById("hud-timer");
 
     if (timerMode === "timed") {
-      secondsLeft = selectedCount === 15 ? 600 : selectedCount === 30 ? 1500 : 2700;
+      secondsLeft = selectedCount === 16 ? 720 : selectedCount === 32 ? 1620 : 2700;
       updateTimerDisplay();
       timerInterval = setInterval(() => {
         secondsLeft--;
@@ -837,6 +934,10 @@
     document.getElementById("q-prompt").textContent = q.prompt;
     document.getElementById("q-sub").textContent = q.sub;
 
+    const isListening = q.section === "listening";
+    document.getElementById("listening-stage").classList.toggle("active", isListening);
+    document.getElementById("q-audio-btn").style.display = isListening ? "none" : "inline-flex";
+
     const choicesEl = document.getElementById("choices-grid");
     choicesEl.innerHTML = q.choices.map((ch, idx) => {
       const picked = userAnswers[currentIdx] === ch ? "picked" : "";
@@ -858,10 +959,11 @@
     }
 
     renderDots();
-  }
 
-  function escapeAttr(str) {
-    return String(str).replace(/'/g, "\\'");
+    // Auto-play spoken audio when entering a Listening Comprehension question
+    if (isListening) {
+      speakCurrentQ(0.92);
+    }
   }
 
   function selectChoice(choice) {
@@ -897,7 +999,8 @@
     const secStats = {
       vocab: { right: 0, total: 0 },
       kanji: { right: 0, total: 0 },
-      grammar: { right: 0, total: 0 }
+      grammar: { right: 0, total: 0 },
+      listening: { right: 0, total: 0 }
     };
 
     const reviewHtml = examQuestions.map((q, i) => {
@@ -913,16 +1016,21 @@
         ? `<button class="btn" style="padding:4px 9px; font-size:0.78rem;" onclick="saveMissedWord(${i}, this)">+ Save Word</button>`
         : "";
 
+      const transcriptLine = q.transcript
+        ? `<div style="font-size:0.84rem; color:var(--accent); margin-bottom:4px;">🎧 Audio Transcript: <strong>${escapeHtml(q.transcript)}</strong></div>`
+        : "";
+
       return `
         <div class="review-item ${isCorrect ? "ok" : "bad"}">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
             <span style="font-size:0.76rem; color:var(--accent); font-weight:700;">Q${i + 1} • ${escapeHtml(q.sectionLabel)}</span>
             <div style="display:flex; gap:6px;">
-              <button class="btn" style="padding:4px 9px; font-size:0.78rem;" onclick="speakJP('${escapeAttr(q.speakText)}')">🔊</button>
+              <button class="btn" style="padding:4px 9px; font-size:0.78rem;" onclick="speakJP('${escapeAttr(q.speakText)}', 0.9)">🔊</button>
               ${saveBtn}
             </div>
           </div>
           <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(q.prompt)}</div>
+          ${transcriptLine}
           <div style="font-size:0.86rem;">
             Your Answer: <strong style="color:${isCorrect ? "var(--success)" : "var(--danger)"}">${escapeHtml(userAns || "No answer")}</strong>
             ${!isCorrect ? ` • Correct Answer: <strong style="color:var(--success)">${escapeHtml(q.answer)}</strong>` : ""}
@@ -944,9 +1052,9 @@
     document.getElementById("stat-vocab").textContent = `${secStats.vocab.right} / ${secStats.vocab.total}`;
     document.getElementById("stat-kanji").textContent = `${secStats.kanji.right} / ${secStats.kanji.total}`;
     document.getElementById("stat-grammar").textContent = `${secStats.grammar.right} / ${secStats.grammar.total}`;
+    document.getElementById("stat-listening").textContent = `${secStats.listening.right} / ${secStats.listening.total}`;
     document.getElementById("review-list").innerHTML = reviewHtml;
 
-    // Save exam history locally
     const history = JSON.parse(localStorage.getItem("kikujp_exam_history") || "[]");
     history.unshift({
       date: new Date().toLocaleDateString(),
