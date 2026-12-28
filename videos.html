@@ -159,6 +159,20 @@
       height: 100%;
     }
 
+    .empty-video-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, #131c31 0%, #070b14 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      padding: 20px;
+      z-index: 5;
+    }
+
     .fused-subtitles {
       background: linear-gradient(180deg, #0b101d 0%, #111827 100%);
       border-top: 1px solid var(--border);
@@ -469,7 +483,7 @@
   </div>
   <div class="nav-actions">
     <button class="btn primary" onclick="openModal()">+ Import Video</button>
-    <button class="btn" id="delete-lesson-btn" onclick="deleteCurrentCustomLesson()" style="display:none; color:#fca5a5;">🗑</button>
+    <button class="btn" id="delete-lesson-btn" onclick="deleteCurrentCustomLesson()" style="display:none; color:#fca5a5;">🗑 Delete</button>
   </div>
 </header>
 
@@ -479,11 +493,19 @@
     <div class="cinema-card">
       <div class="video-ratio">
         <div id="yt-player"></div>
+        <div class="empty-video-overlay" id="empty-overlay">
+          <div style="font-size:2rem;">🎬</div>
+          <div style="font-weight:700; font-size:1.05rem;">No Video Selected</div>
+          <div style="font-size:0.86rem; color:var(--text-dim); max-width:340px;">
+            Import any YouTube Japanese video and transcript to start studying with interactive subtitles.
+          </div>
+          <button class="btn primary" onclick="openModal()">+ Import Your First Video</button>
+        </div>
       </div>
       <div class="fused-subtitles">
-        <div id="sub-jp" class="sub-jp">読み込み中...</div>
-        <div id="sub-romaji" class="sub-romaji">yomikomi chuu...</div>
-        <div id="sub-en" class="sub-en">Loading subtitles...</div>
+        <div id="sub-jp" class="sub-jp">動画を追加してください</div>
+        <div id="sub-romaji" class="sub-romaji">douga o tsuika shite kudasai</div>
+        <div id="sub-en" class="sub-en">Click "+ Import Video" above to load a video & transcript.</div>
       </div>
     </div>
 
@@ -577,21 +599,8 @@
 </div>
 
 <script>
-  const DEFAULT_LESSONS = [
-    {
-      id: "builtin-park",
-      title: "N5 • Comprehensible Japanese — In the Park",
-      videoId: "rjmKQ-fjnyQ",
-      builtin: true,
-      lines: [
-        { time: 0, jp: "こんにちは！今日は公園に来ました。", en: "Hello! Today I came to the park." },
-        { time: 5, jp: "とてもいい天気ですね。", en: "It's very nice weather, isn't it?" },
-        { time: 10, jp: "あそこに大きい木があります。", en: "There is a big tree over there." },
-        { time: 16, jp: "鳥が歌っています。", en: "The birds are singing." },
-        { time: 22, jp: "ベンチに座って、お茶を飲みます。", en: "I will sit on the bench and drink tea." }
-      ]
-    }
-  ];
+  // Default video removed — only user-imported videos appear
+  const DEFAULT_LESSONS = [];
 
   const KANA_MAP = {
     "きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho",
@@ -672,7 +681,6 @@
     return JP_REGEX.test(str || "");
   }
 
-  // Convert any timestamp string (e.g. "1:05", "01:02:15", "0:12.5") into seconds
   function timeStrToSeconds(ts) {
     const clean = ts.replace(/[^\d:.]/g, "").split(".")[0];
     const parts = clean.split(":").map(Number);
@@ -682,30 +690,21 @@
     return parts[0] || 0;
   }
 
-  // Clean Timestamp + JP-First Transcript Parser
   function parseTranscript(rawText) {
     const rawLines = rawText
       .split(/\r?\n/)
       .map(l => l.trim())
       .filter(Boolean);
 
-    // Matches standalone timestamp lines like "0:05", "[0:05]", "0:05 - 0:10", "00:01:23"
     const pureTimeRegex = /^[\[\(]?\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)\s*(?:[-–—>to]+\s*(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)?\s*[\]\)]?$/i;
-
-    // Matches inline timestamp at start of line like "0:05 こんにちは" or "[0:05 - 0:10] Hello"
     const inlineTimeRegex = /^[\[\(]?\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)\s*(?:[-–—>to]+\s*(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)?\s*[\]\)]?\s+(.+)$/i;
-
-    // Strips any leftover timestamps inside text segments
     const strayTimeStripper = /[\[\(]?\b(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?\b[\]\)]?/g;
 
     const blocks = [];
     let current = null;
 
     for (const line of rawLines) {
-      // Skip SRT sequence numbers (e.g. "1", "2", "3" on their own line before a timestamp)
-      if (/^\d+$/.test(line) && blocks.length >= 0) {
-        continue;
-      }
+      if (/^\d+$/.test(line)) continue;
 
       const pureMatch = line.match(pureTimeRegex);
       if (pureMatch) {
@@ -736,7 +735,6 @@
 
     if (current && current.texts.length) blocks.push(current);
 
-    // Ensure timestamps are monotonically non-decreasing so active line highlight never jumps backward
     let lastTime = 0;
     for (const blk of blocks) {
       if (blk.time < lastTime) blk.time = lastTime;
@@ -796,21 +794,47 @@
     const saved = JSON.parse(localStorage.getItem("kikujp_custom_videos") || "[]");
     lessons = [...DEFAULT_LESSONS, ...saved];
     const sel = document.getElementById("lesson-select");
-    sel.innerHTML = lessons.map(l => `<option value="${l.id}">${l.title}</option>`).join("");
+
+    if (!lessons.length) {
+      activeLesson = null;
+      sel.innerHTML = `<option value="">No videos saved yet</option>`;
+      document.getElementById("delete-lesson-btn").style.display = "none";
+      document.getElementById("empty-overlay").style.display = "flex";
+      document.getElementById("line-counter").textContent = "0 lines";
+      document.getElementById("transcript-list").innerHTML = `
+        <div style="padding:24px 12px; text-align:center; color:var(--text-dim); font-size:0.86rem;">
+          Your transcript list is empty.<br/>Click <strong>+ Import Video</strong> to add a lesson.
+        </div>
+      `;
+      document.getElementById("sub-jp").textContent = "動画を追加してください";
+      document.getElementById("sub-romaji").textContent = "douga o tsuika shite kudasai";
+      document.getElementById("sub-en").textContent = 'Click "+ Import Video" above to load a video & transcript.';
+      if (playerReady && player && player.stopVideo) player.stopVideo();
+      return;
+    }
+
+    sel.innerHTML = lessons.map(l => `<option value="${l.id}">${escapeHtml(l.title)}</option>`).join("");
     const lastId = localStorage.getItem("kikujp_last_video_id") || lessons[0].id;
     selectLesson(lessons.some(l => l.id === lastId) ? lastId : lessons[0].id);
   }
 
   function selectLesson(id) {
     activeLesson = lessons.find(l => l.id === id) || lessons[0];
+    if (!activeLesson) return;
+
     localStorage.setItem("kikujp_last_video_id", activeLesson.id);
     document.getElementById("lesson-select").value = activeLesson.id;
-    document.getElementById("delete-lesson-btn").style.display = activeLesson.builtin ? "none" : "inline-flex";
+    document.getElementById("delete-lesson-btn").style.display = "inline-flex";
+    document.getElementById("empty-overlay").style.display = "none";
+
     activeIndex = 0;
     renderTranscriptList();
     setActiveLine(0, false);
+
     if (playerReady && player && player.loadVideoById) {
       player.loadVideoById(activeLesson.videoId);
+    } else if (!player) {
+      initYTPlayer(activeLesson.videoId);
     }
   }
 
@@ -821,6 +845,7 @@
   }
 
   function renderTranscriptList() {
+    if (!activeLesson) return;
     const list = document.getElementById("transcript-list");
     document.getElementById("line-counter").textContent = `${activeLesson.lines.length} lines`;
     list.innerHTML = activeLesson.lines.map((line, i) => `
@@ -859,6 +884,7 @@
   }
 
   function jumpToLine(idx) {
+    if (!activeLesson) return;
     setActiveLine(idx, false);
     const t = activeLesson.lines[idx].time;
     if (playerReady && player && player.seekTo) {
@@ -867,9 +893,9 @@
     }
   }
 
-  function prevLine() { jumpToLine(Math.max(0, activeIndex - 1)); }
-  function repeatLine() { jumpToLine(activeIndex); }
-  function nextLine() { jumpToLine(Math.min(activeLesson.lines.length - 1, activeIndex + 1)); }
+  function prevLine() { if (activeLesson) jumpToLine(Math.max(0, activeIndex - 1)); }
+  function repeatLine() { if (activeLesson) jumpToLine(activeIndex); }
+  function nextLine() { if (activeLesson) jumpToLine(Math.min(activeLesson.lines.length - 1, activeIndex + 1)); }
 
   function toggleLoop() {
     loopLine = !loopLine;
@@ -907,6 +933,7 @@
   }
 
   function segmentJapanese(text) {
+    if (!text) return [];
     if (typeof Intl !== "undefined" && Intl.Segmenter) {
       const seg = new Intl.Segmenter("ja", { granularity: "word" });
       return Array.from(seg.segment(text))
@@ -1038,7 +1065,7 @@
   }
 
   function speakJP(text) {
-    if (!("speechSynthesis" in window)) return;
+    if (!text || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "ja-JP";
@@ -1094,11 +1121,12 @@
   }
 
   function deleteCurrentCustomLesson() {
-    if (!activeLesson || activeLesson.builtin) return;
+    if (!activeLesson) return;
     if (!confirm(`Delete "${activeLesson.title}"?`)) return;
     const saved = JSON.parse(localStorage.getItem("kikujp_custom_videos") || "[]")
       .filter(l => l.id !== activeLesson.id);
     localStorage.setItem("kikujp_custom_videos", JSON.stringify(saved));
+    localStorage.removeItem("kikujp_last_video_id");
     loadLessons();
   }
 
@@ -1110,18 +1138,27 @@
     return String(str).replace(/'/g, "\\'");
   }
 
-  const tag = document.createElement("script");
-  tag.src = "https://www." + "youtube" + ".com/iframe_api";
-  document.head.appendChild(tag);
-
-  window.onYouTubeIframeAPIReady = function () {
+  let ytApiLoaded = false;
+  function initYTPlayer(videoId) {
+    if (!ytApiLoaded || !window.YT || !window.YT.Player || !videoId) return;
     player = new YT.Player("yt-player", {
-      videoId: activeLesson ? activeLesson.videoId : "rjmKQ-fjnyQ",
+      videoId,
       playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
       events: {
         onReady: () => { playerReady = true; }
       }
     });
+  }
+
+  const tag = document.createElement("script");
+  tag.src = "https://www." + "youtube" + ".com/iframe_api";
+  document.head.appendChild(tag);
+
+  window.onYouTubeIframeAPIReady = function () {
+    ytApiLoaded = true;
+    if (activeLesson && activeLesson.videoId) {
+      initYTPlayer(activeLesson.videoId);
+    }
   };
 
   setInterval(() => {
