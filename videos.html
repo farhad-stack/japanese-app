@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KikuJP — Video Immersion Player</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    header {
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { font-size: 1.15rem; font-weight: 800; color: var(--accent); letter-spacing: 0.3px; }
+    .nav-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .nav-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .nav-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .nav-btn.home-link { background: #1d4ed8; border-color: #2563eb; color: #fff; }
+    .container { max-width: 900px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .video-wrap iframe, .video-wrap #player {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+    }
+    .sub-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px;
+      margin-top: 12px;
+      text-align: center;
+      min-height: 124px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+    .sub-jp { font-size: 1.45rem; font-weight: 700; color: #fff; }
+    .sub-romaji { font-size: 0.98rem; color: var(--accent); font-weight: 500; }
+    .sub-en { font-size: 0.98rem; color: #cbd5e1; }
+    .blurred { filter: blur(7px); user-select: none; transition: filter 0.2s; }
+    .blurred:hover { filter: blur(0); }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+      justify-content: center;
+    }
+    button.btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid #475569;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.btn:active { transform: scale(0.98); }
+    button.btn.on { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    button.btn.loop-on { background: var(--green); color: #052e16; border-color: var(--green); }
+    button.btn.primary { background: var(--accent-2); color: #fff; border-color: var(--accent-2); }
+    button.btn.danger { background: #7f1d1d; border-color: #991b1b; color: #fecaca; }
+
+    .panel {
+      margin-top: 12px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--card);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip-jp { font-size: 1.05rem; font-weight: 700; display: block; }
+    .chip-ro { font-size: 0.75rem; color: var(--accent); display: block; }
+
+    .word-modal {
+      margin-top: 10px;
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .puzzle-slot {
+      min-height: 44px;
+      border: 1px dashed #64748b;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      background: #0f172a;
+    }
+    .transcript-list {
+      max-height: 340px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .t-row {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: #0b1120;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+    .t-row.active { border-color: var(--accent); background: #172554; }
+    .t-time { font-size: 0.78rem; color: var(--accent); font-weight: 700; padding-top: 2px; }
+    .t-jp { font-size: 0.98rem; font-weight: 600; }
+    .t-en { font-size: 0.83rem; color: var(--muted); }
+
+    input, select, textarea {
+      width: 100%;
+      background: #0b1120;
+      color: var(--text);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    textarea { min-height: 170px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    .lib-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: #1e3a8a;
+      color: #93c5fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .hidden { display: none !important; }
+    .status-msg { font-size: 0.85rem; color: var(--green); margin-top: 6px; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🎬 KikuJP Videos</div>
+  <div class="nav-group">
+    <a href="index.html" class="nav-btn home-link">← N5 Lessons</a>
+    <button class="nav-btn active" id="tabWatchBtn" onclick="switchTab('watch')">Watch</button>
+    <button class="nav-btn" id="tabLibBtn" onclick="switchTab('library')">Video Library</button>
+    <button class="nav-btn" id="tabImportBtn" onclick="switchTab('import')">+ Paste Video</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- WATCH TAB -->
+  <div id="watchView">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+        <div>
+          <span class="badge" id="lessonLevelBadge">N5</span>
+          <strong id="lessonTitleDisplay" style="margin-left:6px;font-size:1rem;">Loading...</strong>
+        </div>
+        <button class="btn" onclick="speakLine()">🔊 Speak Line</button>
+      </div>
+
+      <div class="video-wrap">
+        <div id="player"></div>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-jp" id="subJp">Press Play or tap a subtitle line below</div>
+        <div class="sub-romaji" id="subRomaji"></div>
+        <div class="sub-en" id="subEn"></div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" onclick="prevLine()">⏮ Prev</button>
+        <button class="btn" onclick="repeatLine()">🔁 Repeat</button>
+        <button class="btn" id="loopBtn" onclick="toggleLoop()">Loop: OFF</button>
+        <button class="btn" onclick="nextLine()">Next ⏭</button>
+        <button class="btn" id="speedBtn" onclick="cycleSpeed()">1.0x</button>
+        <button class="btn" id="hideJpBtn" onclick="toggleHide('jp')">Hide JP</button>
+        <button class="btn" id="hideRoBtn" onclick="toggleHide('ro')">Hide Romaji</button>
+        <button class="btn" id="hideEnBtn" onclick="toggleHide('en')">Hide EN</button>
+        <button class="btn primary" onclick="openTool('breakdown')">Breakdown</button>
+        <button class="btn primary" onclick="openTool('puzzle')">Puzzle</button>
+        <button class="btn primary" onclick="openTool('blank')">Blank Test</button>
+      </div>
+
+      <!-- WORD BREAKDOWN PANEL -->
+      <div id="breakdownPanel" class="panel hidden">
+        <div class="panel-header">
+          <span>WORD-BY-WORD MEANING (TAP ANY WORD)</span>
+          <button class="btn" onclick="closeTools()">Close</button>
+        </div>
+        <div class="chips" id="wordChips"></div>
+        <div id="wordInspector" class="word-modal hidden">
+          <div>
+            <strong id="inspWord" style="font-size:1.2rem;"></strong>
+            <span id="inspRo" style="color:var(--accent);margin-left:8px;"></span>
+            <div id="inspMean" style="color:#cbd5e1;font-size:0.9rem;margin-top:3px;"></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" onclick="speakWord()">🔊 Listen</button>
+            <button class="btn primary" onclick="saveCurrentWord()">+ Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SENTENCE PUZZLE PANEL -->
+      <div id="puzzlePanel" class="panel hidden">
+        <div class="panel-header">
+          <span>REBUILD THE JAPANESE SENTENCE</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" onclick="initPuzzle()">Reset</button>
+            <button class="btn" onclick="closeTools()">Close</button>
+          </div>
+        </div>
+        <div class="puzzle-slot" id="puzzleAnswer"></div>
+        <div class="chips" id="puzzleBank"></div>
+        <div id="puzzleStatus" class="status-msg"></div>
+      </div>
+
+      <!-- BLANK LISTENING TEST PANEL -->
+      <div id="blankPanel" class="panel hidden">
+        <div class="panel-header">
+          <span>TAP THE MISSING WORD YOU HEAR</span>
+          <button class="btn" onclick="closeTools()">Reveal & Close</button>
+        </div>
+        <div id="blankPrompt" style="font-size:1.25rem;font-weight:700;margin-bottom:10px;text-align:center;"></div>
+        <div class="chips" id="blankOptions" style="justify-content:center;"></div>
+        <div id="blankStatus" class="status-msg" style="text-align:center;"></div>
+      </div>
+    </div>
+
+    <!-- FULL CLICKABLE TRANSCRIPT -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>Full Video Transcript (<span id="lineCount">0</span> lines)</strong>
+        <span style="font-size:0.8rem;color:var(--muted);">Tap any line to jump</span>
+      </div>
+      <div class="transcript-list" id="transcriptList"></div>
+    </div>
+  </div>
+
+  <!-- VIDEO LIBRARY TAB -->
+  <div id="libraryView" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+      <h3>Saved & Built-in Videos</h3>
+      <div style="display:flex;gap:6px;">
+        <button class="btn on" onclick="filterLib('All', this)">All</button>
+        <button class="btn" onclick="filterLib('N5', this)">N5</button>
+        <button class="btn" onclick="filterLib('N4', this)">N4</button>
+        <button class="btn" onclick="filterLib('N3', this)">N3</button>
+      </div>
+    </div>
+    <div id="libraryList"></div>
+  </div>
+
+  <!-- IMPORT TRANSCRIPT TAB -->
+  <div id="importView" class="card hidden">
+    <h3 style="margin-bottom:6px;">+ Paste YouTube Video & Long Transcript</h3>
+    <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">
+      Supports 7+ minute transcripts even when timestamps, Japanese, and English are on separate lines. If English is missing, it will auto-translate!
+    </p>
+
+    <div class="grid-2">
+      <div>
+        <label style="font-size:0.82rem;color:var(--muted);">Video Title</label>
+        <input type="text" id="impTitle" placeholder="e.g., Japanese in the Park" />
+      </div>
+      <div>
+        <label style="font-size:0.82rem;color:var(--muted);">YouTube URL or 11-char Video ID</label>
+        <input type="text" id="impUrl" placeholder="https://youtu.be" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label style="font-size:0.82rem;color:var(--muted);">JLPT Level</label>
+        <select id="impLevel">
+          <option value="N5">N5 Beginner</option>
+          <option value="N4">N4 Elementary</option>
+          <option value="N3">N3 Intermediate</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;padding-bottom:10px;">
+        <label style="font-size:0.85rem;cursor:pointer;display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="impAutoTranslate" checked style="width:auto;margin:0;" />
+          Auto-translate missing English lines (free)
+        </label>
+      </div>
+    </div>
+
+    <label style="font-size:0.82rem;color:var(--muted);">Paste Transcript (Timestamps + Japanese + Optional English)</label>
+    <textarea id="impText" placeholder="0:00
+こんにちは。
+Hello.
+0:04
+今日は公園に行きます。
+Today I am going to the park."></textarea>
+
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <button class="btn primary" id="saveVideoBtn" onclick="importAndSave()">Save & Watch Video</button>
+      <span id="importStatus" class="status-msg" style="margin:0;"></span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Built-in Starter Video
+  const DEFAULT_VIDEOS = [
+    {
+      id: "builtin_park",
+      videoId: "rjmKQ-fjnyQ",
+      title: "Comprehensible Japanese — Japanese in the Park",
+      level: "N5",
+      lines: [
+        { time: 0, jp: "こんにちは。", en: "Hello." },
+        { time: 4, jp: "今日は公園に来ました。", en: "Today I came to the park." },
+        { time: 9, jp: "とてもいい天気ですね。", en: "It is very nice weather, isn't it?" },
+        { time: 15, jp: "あそこに大きい木があります。", en: "There is a big tree over there." },
+        { time: 22, jp: "鳥が歌っています。", en: "Birds are singing." },
+        { time: 29, jp: "ベンチに座りましょう。", en: "Let's sit on the bench." }
+      ]
+    }
+  ];
+
+  // Offline Kana to Romaji Converter
+  const KANA_MAP = {
+    "きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho",
+    "ちゃ":"cha","ちゅ":"chu","ちょ":"cho","にゃ":"nya","にゅ":"nyu","にょ":"nyo",
+    "ひゃ":"hya","ひゅ":"hyu","ひょ":"hyo","みゃ":"mya","みゅ":"myu","みょ":"myo",
+    "りゃ":"rya","りゅ":"ryu","りょ":"ryo","ぎゃ":"gya","ぎゅ":"gyu","ぎょ":"gyo",
+    "じゃ":"ja","じゅ":"ju","じょ":"jo","びゃ":"bya","びゅ":"byu","びょ":"byo",
+    "ぴゃ":"pya","ぴゅ":"pyu","ぴょ":"pyo",
+    "あ":"a","い":"i","う":"u","え":"e","お":"o",
+    "か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko",
+    "さ":"sa","し":"shi","す":"su","せ":"se","そ":"so",
+    "た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to",
+    "な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no",
+    "は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho",
+    "ま":"ma","み":"mi","む":"mu","め":"me","も":"mo",
+    "や":"ya","ゆ":"yu","よ":"yo",
+    "ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro",
+    "わ":"wa","を":"o","ん":"n",
+    "が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go",
+    "ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo",
+    "だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do",
+    "ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo",
+    "ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po",
+    "ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o","ゃ":"ya","ゅ":"yu","ょ":"yo",
+    "。":".","、":",","？":"?","！":"!","・":" "
+  };
+
+  function toRomaji(text) {
+    if (!text) return "";
+    // Convert Katakana to Hiragana first
+    let hira = text.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+    let out = "";
+    for (let i = 0; i < hira.length; i++) {
+      let two = hira.slice(i, i + 2);
+      if (hira[i] === "っ" || hira[i] === "ッ") {
+        let nextTwo = hira.slice(i + 1, i + 3);
+        let nextRom = KANA_MAP[nextTwo] || KANA_MAP[hira[i + 1]] || "";
+        if (nextRom) out += nextRom[0];
+        continue;
+      }
+      if (hira[i] === "ー") {
+        if (out.length > 0) out += out[out.length - 1];
+        continue;
+      }
+      if (KANA_MAP[two]) {
+        out += KANA_MAP[two];
+        i++;
+      } else if (KANA_MAP[hira[i]]) {
+        out += KANA_MAP[hira[i]];
+      } else {
+        out += hira[i];
+      }
+    }
+    return out;
+  }
+
+  // Starter Instant Dictionary
+  const MINI_DICT = {
+    "こんにちは": { ro: "konnichiwa", en: "hello / good afternoon" },
+    "今日": { ro: "kyou", en: "today" },
+    "は": { ro: "wa", en: "topic marker" },
+    "公園": { ro: "kouen", en: "park" },
+    "に": { ro: "ni", en: "to / at / in" },
+    "来ました": { ro: "kimashita", en: "came (polite past)" },
+    "とても": { ro: "totemo", en: "very" },
+    "いい": { ro: "ii", en: "good / nice" },
+    "天気": { ro: "tenki", en: "weather" },
+    "です": { ro: "desu", en: "is / am / are" },
+    "ね": { ro: "ne", en: "isn't it? (particle)" },
+    "あそこ": { ro: "asoko", en: "over there" },
+    "大きい": { ro: "ookii", en: "big / large" },
+    "木": { ro: "ki", en: "tree" },
+    "が": { ro: "ga", en: "subject marker" },
+    "あります": { ro: "arimasu", en: "there is (inanimate)" },
+    "鳥": { ro: "tori", en: "bird" },
+    "歌っています": { ro: "utatte imasu", en: "is singing" },
+    "ベンチ": { ro: "benchi", en: "bench" },
+    "座りましょう": { ro: "suwarimashou", en: "let's sit" }
+  };
+
+  let videos = [];
+  let currentVideo = null;
+  let currentIdx = 0;
+  let player = null;
+  let playerReady = false;
+  let loopCurrent = false;
+  let speeds = [1.0, 0.85, 0.75, 0.6];
+  let speedIdx = 0;
+  let hideState = { jp: false, ro: false, en: false };
+  let inspectedWordObj = null;
+  let libFilter = "All";
+
+  function loadVideos() {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem("kikujp_videos") || "[]"); } catch (e) {}
+    videos = [...DEFAULT_VIDEOS, ...saved];
+  }
+
+  function extractVideoId(input) {
+    let str = (input || "").trim();
+    if (/^[a-zA-Z0-9_-]{11}$/.test(str)) return str;
+    let m = str.match(/(?:v=|\/embed\/|\/shorts\/|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    return m ? m[1] : "";
+  }
+
+  // Robust Multi-Line Timestamp Parser (Handles 7+ minute transcripts cleanly)
+  function parseTranscript(rawText) {
+    const rawLines = rawText.replace(/\r\n/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
+    const timeRegex = /^(\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?$/;
+    const inlineTimeRegex = /^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:\.\d+)?\s+(.+)$/;
+    const jpCharRegex = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/;
+
+    let blocks = [];
+    let current = null;
+
+    function timeToSec(tStr) {
+      let clean = tStr.split(".")[0];
+      let parts = clean.split(":").map(Number);
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return 0;
+    }
+
+    for (let line of rawLines) {
+      if (timeRegex.test(line)) {
+        if (current && (current.jpLines.length || current.enLines.length)) {
+          blocks.push(current);
+        }
+        current = { time: timeToSec(line), jpLines: [], enLines: [] };
+        continue;
+      }
+
+      let inlineMatch = line.match(inlineTimeRegex);
+      if (inlineMatch) {
+        if (current && (current.jpLines.length || current.enLines.length)) {
+          blocks.push(current);
+        }
+        let h = inlineMatch[1] ? Number(inlineMatch[1]) : 0;
+        let m = Number(inlineMatch[2]);
+        let s = Number(inlineMatch[3]);
+        let rest = inlineMatch[4].trim();
+        current = { time: h * 3600 + m * 60 + s, jpLines: [], enLines: [] };
+        if (jpCharRegex.test(rest)) current.jpLines.push(rest);
+        else current.enLines.push(rest);
+        continue;
+      }
+
+      if (!current) {
+        current = { time: blocks.length * 4, jpLines: [], enLines: [] };
+      }
+
+      if (jpCharRegex.test(line)) {
+        current.jpLines.push(line);
+      } else {
+        current.enLines.push(line);
+      }
+    }
+
+    if (current && (current.jpLines.length || current.enLines.length)) {
+      blocks.push(current);
+    }
+
+    return blocks.map(b => ({
+      time: b.time,
+      jp: b.jpLines.join(" ") || b.enLines.join(" "),
+      en: b.enLines.join(" ")
+    }));
+  }
+
+  async function translateBatchIfNeeded(lines, shouldTranslate) {
+    if (!shouldTranslate) return lines;
+    for (let i = 0; i < lines.length; i++) {
+      if (!lines[i].en && lines[i].jp) {
+        try {
+          let url = "https://translated.net" + encodeURIComponent(lines[i].jp) + "&langpair=ja|en";
+          let res = await fetch(url);
+          let data = await res.json();
+          if (data && data.responseData && data.responseData.translatedText) {
+            lines[i].en = data.responseData.translatedText;
+          }
+        } catch (e) {
+          lines[i].en = "";
+        }
+      }
+    }
+    return lines;
+  }
+
+  async function importAndSave() {
+    let title = document.getElementById("impTitle").value.trim() || "Custom Japanese Video";
+    let videoId = extractVideoId(document.getElementById("impUrl").value);
+    let level = document.getElementById("impLevel").value;
+    let raw = document.getElementById("impText").value;
+    let autoTr = document.getElementById("impAutoTranslate").checked;
+    let status = document.getElementById("importStatus");
+    let btn = document.getElementById("saveVideoBtn");
+
+    if (!videoId) {
+      status.style.color = "var(--red)";
+      status.textContent = "Please enter a valid YouTube URL or 11-character Video ID.";
+      return;
+    }
+    let parsed = parseTranscript(raw);
+    if (!parsed.length) {
+      status.style.color = "var(--red)";
+      status.textContent = "Please paste transcript lines with timestamps.";
+      return;
+    }
+
+    btn.disabled = true;
+    status.style.color = "var(--amber)";
+    status.textContent = "Processing " + parsed.length + " lines...";
+
+    parsed = await translateBatchIfNeeded(parsed, autoTr);
+
+    let newItem = {
+      id: "vid_" + Date.now(),
+      videoId,
+      title,
+      level,
+      lines: parsed
+    };
+
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem("kikujp_videos") || "[]"); } catch (e) {}
+    saved.unshift(newItem);
+    localStorage.setItem("kikujp_videos", JSON.stringify(saved));
+
+    loadVideos();
+    btn.disabled = false;
+    status.style.color = "var(--green)";
+    status.textContent = "Saved " + parsed.length + " lines!";
+    document.getElementById("impTitle").value = "";
+    document.getElementById("impUrl").value = "";
+    document.getElementById("impText").value = "";
+
+    selectVideo(newItem.id);
+    switchTab("watch");
+  }
+
+  // YouTube IFrame API Setup
+  function loadYouTubeAPI() {
+    let tag = document.createElement("script");
+    tag.src = "https://www." + "youtube" + ".com/iframe_api";
+    document.head.appendChild(tag);
+  }
+
+  window.onYouTubeIframeAPIReady = function () {
+    player = new YT.Player("player", {
+      videoId: currentVideo ? currentVideo.videoId : "rjmKQ-fjnyQ",
+      playerVars: { playsinline: 1, rel: 0 },
+      events: {
+        onReady: () => { playerReady = true; }
+      }
+    });
+  };
+
+  function selectVideo(id) {
+    currentVideo = videos.find(v => v.id === id) || videos[0];
+    currentIdx = 0;
+    document.getElementById("lessonTitleDisplay").textContent = currentVideo.title;
+    document.getElementById("lessonLevelBadge").textContent = currentVideo.level;
+    document.getElementById("lineCount").textContent = currentVideo.lines.length;
+    renderTranscriptList();
+    updateSubtitleUI(0);
+    closeTools();
+    if (playerReady && player && player.loadVideoById) {
+      player.loadVideoById(currentVideo.videoId);
+    }
+  }
+
+  function formatSec(sec) {
+    let m = Math.floor(sec / 60);
+    let s = Math.floor(sec % 60);
+    return m + ":" + (s < 10 ? "0" + s : s);
+  }
+
+  function renderTranscriptList() {
+    let list = document.getElementById("transcriptList");
+    list.innerHTML = "";
+    currentVideo.lines.forEach((line, idx) => {
+      let row = document.createElement("div");
+      row.className = "t-row" + (idx === currentIdx ? " active" : "");
+      row.id = "trow_" + idx;
+      row.onclick = () => jumpToLine(idx);
+      row.innerHTML = `
+        <div class="t-time">${formatSec(line.time)}</div>
+        <div>
+          <div class="t-jp">${line.jp}</div>
+          <div class="t-en">${line.en || ""}</div>
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function updateSubtitleUI(idx) {
+    if (!currentVideo || !currentVideo.lines[idx]) return;
+    currentIdx = idx;
+    let line = currentVideo.lines[idx];
+    document.getElementById("subJp").textContent = line.jp;
+    document.getElementById("subRomaji").textContent = toRomaji(line.jp);
+    document.getElementById("subEn").textContent = line.en || "(No English translation)";
+
+    document.querySelectorAll(".t-row").forEach((el, i) => {
+      el.classList.toggle("active", i === idx);
+    });
+    let activeRow = document.getElementById("trow_" + idx);
+    if (activeRow) activeRow.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  function jumpToLine(idx) {
+    if (!currentVideo || !currentVideo.lines[idx]) return;
+    updateSubtitleUI(idx);
+    if (playerReady && player && player.seekTo) {
+      player.seekTo(currentVideo.lines[idx].time, true);
+      player.playVideo();
+    }
+  }
+
+  function prevLine() {
+    jumpToLine(Math.max(0, currentIdx - 1));
+  }
+
+  function nextLine() {
+    jumpToLine(Math.min(currentVideo.lines.length - 1, currentIdx + 1));
+  }
+
+  function repeatLine() {
+    jumpToLine(currentIdx);
+  }
+
+  function toggleLoop() {
+    loopCurrent = !loopCurrent;
+    let btn = document.getElementById("loopBtn");
+    btn.textContent = loopCurrent ? "Loop: ON" : "Loop: OFF";
+    btn.classList.toggle("loop-on", loopCurrent);
+  }
+
+  function cycleSpeed() {
+    speedIdx = (speedIdx + 1) % speeds.length;
+    let sp = speeds[speedIdx];
+    document.getElementById("speedBtn").textContent = sp.toFixed(2).replace(/\.00$/, ".0") + "x";
+    if (playerReady && player && player.setPlaybackRate) {
+      player.setPlaybackRate(sp);
+    }
+  }
+
+  function toggleHide(type) {
+    hideState[type] = !hideState[type];
+    if (type === "jp") {
+      document.getElementById("subJp").classList.toggle("blurred", hideState.jp);
+      document.getElementById("hideJpBtn").classList.toggle("on", hideState.jp);
+    } else if (type === "ro") {
+      document.getElementById("subRomaji").classList.toggle("blurred", hideState.ro);
+      document.getElementById("hideRoBtn").classList.toggle("on", hideState.ro);
+    } else if (type === "en") {
+      document.getElementById("subEn").classList.toggle("blurred", hideState.en);
+      document.getElementById("hideEnBtn").classList.toggle("on", hideState.en);
+    }
+  }
+
+  // Sync timer + Auto-loop support
+  setInterval(() => {
+    if (!playerReady || !player || typeof player.getCurrentTime !== "function") return;
+    if (player.getPlayerState && player.getPlayerState() !== 1) return;
+    let t = player.getCurrentTime();
+    let lines = currentVideo.lines;
+    if (!lines.length) return;
+
+    if (loopCurrent) {
+      let start = lines[currentIdx].time;
+      let end = (currentIdx + 1 < lines.length) ? lines[currentIdx + 1].time : start + 5;
+      if (t >= end - 0.15) {
+        player.seekTo(start, true);
+        return;
+      }
+    } else {
+      let found = 0;
+      for (let i = 0; i < lines.length; i++) {
+        if (t >= lines[i].time - 0.2) found = i;
+        else break;
+      }
+      if (found !== currentIdx) {
+        updateSubtitleUI(found);
+      }
+    }
+  }, 250);
+
+  // Word Segmentation & Interactive Study Tools
+  function segmentJapanese(sentence) {
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+      let seg = new Intl.Segmenter("ja", { granularity: "word" });
+      return Array.from(seg.segment(sentence))
+        .filter(s => s.isWordLike)
+        .map(s => s.segment);
+    }
+    return sentence.split(/[\s、。！？]+/).filter(Boolean);
+  }
+
+  function closeTools() {
+    document.getElementById("breakdownPanel").classList.add("hidden");
+    document.getElementById("puzzlePanel").classList.add("hidden");
+    document.getElementById("blankPanel").classList.add("hidden");
+  }
+
+  function openTool(tool) {
+    closeTools();
+    if (tool === "breakdown") {
+      document.getElementById("breakdownPanel").classList.remove("hidden");
+      renderBreakdown();
+    } else if (tool === "puzzle") {
+      document.getElementById("puzzlePanel").classList.remove("hidden");
+      initPuzzle();
+    } else if (tool === "blank") {
+      document.getElementById("blankPanel").classList.remove("hidden");
+      initBlankTest();
+    }
+  }
+
+  function renderBreakdown() {
+    let jp = currentVideo.lines[currentIdx].jp;
+    let words = segmentJapanese(jp);
+    let container = document.getElementById("wordChips");
+    container.innerHTML = "";
+    document.getElementById("wordInspector").classList.add("hidden");
+
+    words.forEach(w => {
+      let chip = document.createElement("div");
+      chip.className = "chip";
+      chip.innerHTML = `<span class="chip-jp">${w}</span><span class="chip-ro">${toRomaji(w)}</span>`;
+      chip.onclick = () => inspectWord(w);
+      container.appendChild(chip);
+    });
+  }
+
+  async function inspectWord(word) {
+    let box = document.getElementById("wordInspector");
+    box.classList.remove("hidden");
+    document.getElementById("inspWord").textContent = word;
+    document.getElementById("inspRo").textContent = toRomaji(word);
+    document.getElementById("inspMean").textContent = "Looking up...";
+
+    if (MINI_DICT[word]) {
+      inspectedWordObj = { jp: word, ro: MINI_DICT[word].ro, en: MINI_DICT[word].en };
+      document.getElementById("inspRo").textContent = inspectedWordObj.ro;
+      document.getElementById("inspMean").textContent = inspectedWordObj.en;
+      return;
+    }
+
+    try {
+      let res = await fetch("https://jotoba.de", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: word, language: "English", no_english: false })
+      });
+      let data = await res.json();
+      if (data.words && data.words.length > 0) {
+        let top = data.words[0];
+        let reading = top.reading && top.reading.kana ? top.reading.kana : word;
+        let glosses = top.senses && top.senses[0] ? top.senses[0].glosses.slice(0, 3).join(", ") : "Japanese word";
+        inspectedWordObj = { jp: word, ro: toRomaji(reading), en: glosses };
+        document.getElementById("inspRo").textContent = inspectedWordObj.ro;
+        document.getElementById("inspMean").textContent = inspectedWordObj.en;
+      } else {
+        inspectedWordObj = { jp: word, ro: toRomaji(word), en: "Saved from video" };
+        document.getElementById("inspMean").textContent = "No dictionary entry found (still saveable)";
+      }
+    } catch (e) {
+      inspectedWordObj = { jp: word, ro: toRomaji(word), en: "Saved from video" };
+      document.getElementById("inspMean").textContent = "Offline mode";
+    }
+  }
+
+  function saveCurrentWord() {
+    if (!inspectedWordObj) return;
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem("kikujp_words") || "[]"); } catch (e) {}
+    if (!saved.some(item => item.jp === inspectedWordObj.jp)) {
+      saved.unshift(inspectedWordObj);
+      localStorage.setItem("kikujp_words", JSON.stringify(saved));
+    }
+    document.getElementById("inspMean").textContent = "✓ Saved to Words tab!";
+  }
+
+  // Sentence Puzzle
+  function initPuzzle() {
+    let jp = currentVideo.lines[currentIdx].jp;
+    let words = segmentJapanese(jp);
+    let shuffled = [...words].sort(() => Math.random() - 0.5);
+    let slot = document.getElementById("puzzleAnswer");
+    let bank = document.getElementById("puzzleBank");
+    let status = document.getElementById("puzzleStatus");
+    slot.innerHTML = "";
+    bank.innerHTML = "";
+    status.textContent = "";
+
+    shuffled.forEach(w => {
+      let btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = w;
+      btn.onclick = () => {
+        if (btn.parentElement === bank) slot.appendChild(btn);
+        else bank.appendChild(btn);
+        let built = Array.from(slot.children).map(c => c.textContent).join("");
+        if (built === words.join("")) {
+          status.textContent = "🎉 Correct! Sentence rebuilt!";
+        } else {
+          status.textContent = "";
+        }
+      };
+      bank.appendChild(btn);
+    });
+  }
+
+  // Blank Listening Test
+  function initBlankTest() {
+    let jp = currentVideo.lines[currentIdx].jp;
+    let words = segmentJapanese(jp);
+    let status = document.getElementById("blankStatus");
+    status.textContent = "";
+    if (words.length < 2) {
+      document.getElementById("blankPrompt").textContent = jp;
+      document.getElementById("blankOptions").innerHTML = "";
+      status.textContent = "Line too short for blank test.";
+      return;
+    }
+    let targetIdx = Math.floor(Math.random() * words.length);
+    let answer = words[targetIdx];
+    let masked = words.map((w, i) => i === targetIdx ? " [ ___ ] " : w).join("");
+    document.getElementById("blankPrompt").textContent = masked;
+
+    let distractors = ["食べます", "行きます", "先生", "学生", "昨日", "水", "本"].filter(d => d !== answer);
+    let choices = [answer, ...distractors.sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
+
+    let optBox = document.getElementById("blankOptions");
+    optBox.innerHTML = "";
+    choices.forEach(ch => {
+      let btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = ch;
+      btn.onclick = () => {
+        if (ch === answer) {
+          status.style.color = "var(--green)";
+          status.textContent = "✓ Correct! (" + answer + ")";
+          document.getElementById("blankPrompt").textContent = jp;
+        } else {
+          status.style.color = "var(--red)";
+          status.textContent = "Try again!";
+        }
+      };
+      optBox.appendChild(btn);
+    });
+  }
+
+  // Audio Pronunciation
+  function speakText(text) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    let u = new SpeechSynthesisUtterance(text);
+    u.lang = "ja-JP";
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  }
+  function speakLine() {
+    if (currentVideo && currentVideo.lines[currentIdx]) speakText(currentVideo.lines[currentIdx].jp);
+  }
+  function speakWord() {
+    if (inspectedWordObj) speakText(inspectedWordObj.jp);
+  }
+
+  // Library Rendering
+  function filterLib(lvl, btn) {
+    libFilter = lvl;
+    document.querySelectorAll("#libraryView .btn").forEach(b => b.classList.remove("on"));
+    if (btn) btn.classList.add("on");
+    renderLibrary();
+  }
+
+  function renderLibrary() {
+    let box = document.getElementById("libraryList");
+    box.innerHTML = "";
+    let filtered = libFilter === "All" ? videos : videos.filter(v => v.level === libFilter);
+    filtered.forEach(v => {
+      let card = document.createElement("div");
+      card.className = "lib-card";
+      let isCustom = v.id.startsWith("vid_");
+      card.innerHTML = `
+        <div>
+          <span class="badge">${v.level}</span>
+          <strong style="margin-left:6px;">${v.title}</strong>
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:3px;">${v.lines.length} subtitle lines</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn primary" onclick="selectVideo('${v.id}');switchTab('watch');">Watch</button>
+          ${isCustom ? `<button class="btn danger" onclick="deleteVideo('${v.id}')">Delete</button>` : ""}
+        </div>
+      `;
+      box.appendChild(card);
+    });
+  }
+
+  function deleteVideo(id) {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem("kikujp_videos") || "[]"); } catch (e) {}
+    saved = saved.filter(v => v.id !== id);
+    localStorage.setItem("kikujp_videos", JSON.stringify(saved));
+    loadVideos();
+    renderLibrary();
+  }
+
+  function switchTab(tab) {
+    document.getElementById("watchView").classList.toggle("hidden", tab !== "watch");
+    document.getElementById("libraryView").classList.toggle("hidden", tab !== "library");
+    document.getElementById("importView").classList.toggle("hidden", tab !== "import");
+
+    document.getElementById("tabWatchBtn").classList.toggle("active", tab === "watch");
+    document.getElementById("tabLibBtn").classList.toggle("active", tab === "library");
+    document.getElementById("tabImportBtn").classList.toggle("active", tab === "import");
+
+    if (tab === "library") renderLibrary();
+  }
+
+  // Init
+  loadVideos();
+  selectVideo(videos[0].id);
+  loadYouTubeAPI();
+</script>
+</body>
+</html>
