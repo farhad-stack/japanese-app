@@ -1,23 +1,180 @@
-{
-  "name": "FarhadJP — Japanese N5 Studio",
-  "short_name": "FarhadJP",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "icon.svg",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+(function () {
+  document.documentElement.setAttribute("translate", "no");
+  document.documentElement.classList.add("notranslate");
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  function applyBrand() {
+    if (document.title.includes("KikuJP")) {
+      document.title = document.title.replace(/KikuJP/g, "FarhadJP");
     }
-  ]
-}
+    document.querySelectorAll(".brand, header, h1, title").forEach(el => {
+      if (el.innerHTML && el.innerHTML.includes("KikuJP")) {
+        el.innerHTML = el.innerHTML.replace(/KikuJP/g, "FarhadJP");
+      }
+    });
+  }
+
+  function setupMobileDrawer() {
+    if (window.innerWidth > 820) return;
+
+    const header = document.querySelector("header, .navbar, .top-bar");
+    if (!header) return;
+
+    const navContainer =
+      header.querySelector("nav, .nav-links, .nav-buttons") ||
+      header.children[1];
+    if (!navContainer || document.getElementById("fjp-burger-btn")) return;
+
+    // Inject sleek native app drawer CSS
+    const style = document.createElement("style");
+    style.textContent = `
+      header, .navbar, .top-bar {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 12px 16px !important;
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 900 !important;
+      }
+      header .brand, .navbar .brand {
+        font-size: 1.15rem !important;
+        white-space: nowrap !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+      }
+      #fjp-burger-btn {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 10px;
+        width: 42px;
+        height: 40px;
+        font-size: 1.35rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      #fjp-drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.72);
+        backdrop-filter: blur(4px);
+        z-index: 9998;
+        display: none;
+      }
+      #fjp-drawer-backdrop.open { display: block; }
+      #fjp-side-drawer {
+        position: fixed !important;
+        top: 0 !important;
+        right: -290px !important;
+        width: 270px !important;
+        height: 100vh !important;
+        background: #0f172a !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
+        box-shadow: -12px 0 35px rgba(0, 0, 0, 0.65) !important;
+        z-index: 9999 !important;
+        padding: 18px 14px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+        transition: right 0.25s ease !important;
+        overflow-y: auto !important;
+      }
+      #fjp-side-drawer.open {
+        right: 0 !important;
+      }
+      .fjp-drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: #38bdf8;
+      }
+      .fjp-drawer-close {
+        background: #1e293b;
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        width: 34px;
+        height: 34px;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+      #fjp-side-drawer button,
+      #fjp-side-drawer a {
+        width: 100% !important;
+        text-align: left !important;
+        justify-content: flex-start !important;
+        padding: 12px 14px !important;
+        font-size: 0.96rem !important;
+        border-radius: 11px !important;
+        margin: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Create Hamburger Button (☰)
+    const burger = document.createElement("button");
+    burger.id = "fjp-burger-btn";
+    burger.setAttribute("aria-label", "Open Menu");
+    burger.innerHTML = "☰";
+    header.appendChild(burger);
+
+    // Create Backdrop & Side Drawer
+    const backdrop = document.createElement("div");
+    backdrop.id = "fjp-drawer-backdrop";
+    document.body.appendChild(backdrop);
+
+    navContainer.id = "fjp-side-drawer";
+    const drawerHead = document.createElement("div");
+    drawerHead.className = "fjp-drawer-head";
+    drawerHead.innerHTML = `<span>🇯🇵 FarhadJP Menu</span><button class="fjp-drawer-close" id="fjp-close-btn">✕</button>`;
+    navContainer.prepend(drawerHead);
+    document.body.appendChild(navContainer);
+
+    function openMenu() {
+      navContainer.classList.add("open");
+      backdrop.classList.add("open");
+    }
+    function closeMenu() {
+      navContainer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+
+    burger.addEventListener("click", openMenu);
+    backdrop.addEventListener("click", closeMenu);
+    document.getElementById("fjp-close-btn").addEventListener("click", closeMenu);
+
+    // Close drawer automatically when any tab/link inside is tapped
+    navContainer.querySelectorAll("button, a").forEach(item => {
+      if (item.id !== "fjp-close-btn") {
+        item.addEventListener("click", closeMenu);
+      }
+    });
+  }
+
+  function init() {
+    applyBrand();
+    setupMobileDrawer();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
