@@ -300,10 +300,11 @@
   </div>
 </div>
 
-<!-- CONNECT ALL 3 SYLLABUS DATA FILES -->
+<!-- CONNECT ALL 4 SYLLABUS DATA FILES -->
 <script src="vocab-data.js"></script>
 <script src="vocab-data-2.js"></script>
 <script src="vocab-data-3.js"></script>
+<script src="vocab-patch.js"></script>
 
 <script>
   const KANA_MAP = {
@@ -344,12 +345,27 @@
     const ext1 = Array.isArray(window.FULL_N5_LESSONS) ? window.FULL_N5_LESSONS : [];
     const ext2 = Array.isArray(window.FULL_N5_LESSONS_PART2) ? window.FULL_N5_LESSONS_PART2 : [];
     const ext3 = Array.isArray(window.FULL_N5_LESSONS_PART3) ? window.FULL_N5_LESSONS_PART3 : [];
+    const patch = window.N5_VOCAB_PATCH || {};
     const map = new Map();
-    [...ext1, ...ext2, ...ext3].forEach(l => map.set(l.num, l));
+    [...ext1, ...ext2, ...ext3].forEach(l => {
+      const extra = Array.isArray(patch[l.num]) ? patch[l.num] : [];
+      const seen = new Set(l.words.map(w => w.jp + "|" + w.en));
+      const mergedWords = [...l.words];
+      extra.forEach(w => {
+        if (!seen.has(w.jp + "|" + w.en)) {
+          mergedWords.push(w);
+          seen.add(w.jp + "|" + w.en);
+        }
+      });
+      map.set(l.num, { ...l, words: mergedWords });
+    });
     return Array.from(map.values()).sort((a, b) => a.num - b.num);
   })();
 
-  const KANJI_CARDS = Array.isArray(window.FULL_N5_KANJI) ? window.FULL_N5_KANJI : [];
+  const KANJI_CARDS = [
+    ...(Array.isArray(window.FULL_N5_KANJI) ? window.FULL_N5_KANJI : []),
+    ...(Array.isArray(window.N5_KANJI_PATCH) ? window.N5_KANJI_PATCH : [])
+  ];
 
   let activeLesson = 1;
   let savedWords = [];
