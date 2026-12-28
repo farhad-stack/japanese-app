@@ -331,6 +331,47 @@
       width: 180px;
     }
 
+    /* Shadowing Recorder Controls */
+    .rec-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rec-btn {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+
+    .rec-btn.recording {
+      background: var(--danger);
+      color: #fff;
+      animation: pulseRec 1.1s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .shortcut-hint {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
     .right-transcript {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -511,10 +552,11 @@
 
     <div class="control-dock">
       <div class="dock-group">
-        <button class="icon-btn" title="Previous Line" onclick="prevLine()">⏮</button>
-        <button class="icon-btn" title="Replay Line" onclick="repeatLine()">🔁</button>
-        <button class="icon-btn" id="btn-loop" title="Auto-Loop Line" onclick="toggleLoop()">🔂</button>
-        <button class="icon-btn" title="Next Line" onclick="nextLine()">⏭</button>
+        <button class="icon-btn" title="Previous Line (A)" onclick="prevLine()">⏮</button>
+        <button class="icon-btn" title="Replay Line (R)" onclick="repeatLine()">🔁</button>
+        <button class="icon-btn" id="btn-loop" title="Auto-Loop Current Line" onclick="toggleLoop()">🔂</button>
+        <button class="icon-btn" id="btn-autopause" title="Auto-Pause at End of Each Line" onclick="toggleAutoPause()">⏸️ Auto-Pause</button>
+        <button class="icon-btn" title="Next Line (D)" onclick="nextLine()">⏭</button>
         <button class="icon-btn" id="btn-speed" title="Playback Speed" onclick="cycleSpeed()">1.0x</button>
       </div>
 
@@ -525,10 +567,26 @@
       </div>
 
       <div class="dock-group">
+        <button class="icon-btn" id="btn-shadow" onclick="toggleDrawer('shadow')">🎙️ Shadow</button>
         <button class="icon-btn" id="btn-breakdown" onclick="toggleDrawer('breakdown')">🧩 Words</button>
         <button class="icon-btn" id="btn-puzzle" onclick="toggleDrawer('puzzle')">🔀 Puzzle</button>
         <button class="icon-btn" id="btn-blank" onclick="toggleDrawer('blank')">❓ Blank</button>
       </div>
+    </div>
+
+    <!-- Shadowing Voice Recorder Drawer -->
+    <div class="study-drawer" id="drawer-shadow">
+      <div class="drawer-top">
+        <span>🎙️ Shadowing Studio — Listen, record your voice, and compare</span>
+        <span id="shadow-status" style="font-size:0.78rem; color:var(--text-dim);">Ready</span>
+      </div>
+      <div class="rec-bar">
+        <button class="icon-btn" onclick="repeatLine()">1. 🔁 Play Native Line</button>
+        <button class="rec-btn" id="rec-toggle-btn" onclick="toggleRecording()">2. 🎙️ Start Recording</button>
+        <button class="icon-btn" id="play-my-voice-btn" onclick="playMyRecording()" disabled style="opacity:0.5;">3. ▶️ Play My Voice</button>
+        <button class="icon-btn" id="compare-btn" onclick="compareNativeAndMe()" disabled style="opacity:0.5;">⚡ Native → Me</button>
+      </div>
+      <audio id="shadow-audio" style="display:none;"></audio>
     </div>
 
     <!-- Word Breakdown Drawer -->
@@ -569,6 +627,10 @@
         <span id="blank-feedback" style="font-size:0.84rem; font-weight:600;"></span>
       </div>
     </div>
+
+    <div class="shortcut-hint">
+      Shortcuts: <strong>Space</strong> Play/Pause • <strong>A</strong> Prev • <strong>R</strong> Replay • <strong>D</strong> Next
+    </div>
   </section>
 
   <!-- RIGHT 35%: Full Clickable Transcript -->
@@ -599,7 +661,6 @@
 </div>
 
 <script>
-  // Default video removed — only user-imported videos appear
   const DEFAULT_LESSONS = [];
 
   const KANA_MAP = {
@@ -783,6 +844,8 @@
   let player = null;
   let playerReady = false;
   let loopLine = false;
+  let autoPause = false;
+  let pausedAtLineIndex = -1;
   let speeds = [1.0, 0.85, 0.75, 0.6];
   let speedIdx = 0;
   let vis = { jp: true, romaji: true, en: true };
@@ -828,6 +891,7 @@
     document.getElementById("empty-overlay").style.display = "none";
 
     activeIndex = 0;
+    pausedAtLineIndex = -1;
     renderTranscriptList();
     setActiveLine(0, false);
 
@@ -885,6 +949,7 @@
 
   function jumpToLine(idx) {
     if (!activeLesson) return;
+    pausedAtLineIndex = -1;
     setActiveLine(idx, false);
     const t = activeLesson.lines[idx].time;
     if (playerReady && player && player.seekTo) {
@@ -899,7 +964,21 @@
 
   function toggleLoop() {
     loopLine = !loopLine;
+    if (loopLine && autoPause) {
+      autoPause = false;
+      document.getElementById("btn-autopause").classList.remove("on");
+    }
     document.getElementById("btn-loop").classList.toggle("on", loopLine);
+  }
+
+  function toggleAutoPause() {
+    autoPause = !autoPause;
+    pausedAtLineIndex = -1;
+    if (autoPause && loopLine) {
+      loopLine = false;
+      document.getElementById("btn-loop").classList.remove("on");
+    }
+    document.getElementById("btn-autopause").classList.toggle("on", autoPause);
   }
 
   function cycleSpeed() {
@@ -919,13 +998,99 @@
 
   function toggleDrawer(name) {
     activeDrawer = activeDrawer === name ? null : name;
-    ["breakdown", "puzzle", "blank"].forEach(d => {
+    ["shadow", "breakdown", "puzzle", "blank"].forEach(d => {
       document.getElementById(`drawer-${d}`).classList.toggle("open", activeDrawer === d);
       document.getElementById(`btn-${d}`).classList.toggle("on", activeDrawer === d);
     });
     if (activeDrawer === "breakdown") buildBreakdown();
     if (activeDrawer === "puzzle") buildPuzzle();
     if (activeDrawer === "blank") buildBlank();
+  }
+
+  // Shadowing Voice Recorder (Browser MediaRecorder API)
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let isRecording = false;
+  let recordedUrl = null;
+
+  async function toggleRecording() {
+    const btn = document.getElementById("rec-toggle-btn");
+    const status = document.getElementById("shadow-status");
+
+    if (isRecording && mediaRecorder) {
+      mediaRecorder.stop();
+      isRecording = false;
+      btn.classList.remove("recording");
+      btn.textContent = "2. 🎙️ Record Again";
+      status.textContent = "Processing...";
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert("Microphone recording is not supported in this browser.");
+      return;
+    }
+
+    try {
+      if (playerReady && player && player.pauseVideo) player.pauseVideo();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+
+      mediaRecorder.ondataavailable = e => {
+        if (e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(audioChunks, { type: "audio/webm" });
+        if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+        recordedUrl = URL.createObjectURL(blob);
+        const audioEl = document.getElementById("shadow-audio");
+        audioEl.src = recordedUrl;
+
+        const playBtn = document.getElementById("play-my-voice-btn");
+        const compBtn = document.getElementById("compare-btn");
+        playBtn.disabled = false;
+        playBtn.style.opacity = "1";
+        compBtn.disabled = false;
+        compBtn.style.opacity = "1";
+        status.textContent = "✅ Recorded! Tap Play My Voice to compare.";
+        status.style.color = "var(--success)";
+      };
+
+      mediaRecorder.start();
+      isRecording = true;
+      btn.classList.add("recording");
+      btn.textContent = "⏹ Stop Recording";
+      status.textContent = "🔴 Listening... Speak the Japanese line now!";
+      status.style.color = "#fca5a5";
+    } catch (err) {
+      status.textContent = "⚠️ Mic permission denied";
+      status.style.color = "var(--danger)";
+    }
+  }
+
+  function playMyRecording() {
+    const audioEl = document.getElementById("shadow-audio");
+    if (!audioEl.src) return;
+    if (playerReady && player && player.pauseVideo) player.pauseVideo();
+    audioEl.currentTime = 0;
+    audioEl.play();
+  }
+
+  function compareNativeAndMe() {
+    if (!activeLesson || !recordedUrl) return;
+    const lines = activeLesson.lines;
+    const cur = lines[activeIndex];
+    const next = lines[activeIndex + 1];
+    const durationMs = Math.min(7000, Math.max(1800, ((next ? next.time - cur.time : 3.5) * 1000)));
+
+    repeatLine();
+    setTimeout(() => {
+      if (playerReady && player && player.pauseVideo) player.pauseVideo();
+      playMyRecording();
+    }, durationMs);
   }
 
   function currentJP() {
@@ -1138,6 +1303,30 @@
     return String(str).replace(/'/g, "\\'");
   }
 
+  // Hands-free keyboard shortcuts (Space, A, R, D, ArrowLeft, ArrowRight)
+  document.addEventListener("keydown", e => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+    if (e.code === "Space") {
+      e.preventDefault();
+      if (playerReady && player && player.getPlayerState) {
+        const st = player.getPlayerState();
+        if (st === YT.PlayerState.PLAYING) player.pauseVideo();
+        else player.playVideo();
+      }
+    } else if (e.key === "a" || e.key === "A" || e.code === "ArrowLeft") {
+      e.preventDefault();
+      prevLine();
+    } else if (e.key === "d" || e.key === "D" || e.code === "ArrowRight") {
+      e.preventDefault();
+      nextLine();
+    } else if (e.key === "r" || e.key === "R") {
+      e.preventDefault();
+      repeatLine();
+    }
+  });
+
   let ytApiLoaded = false;
   function initYTPlayer(videoId) {
     if (!ytApiLoaded || !window.YT || !window.YT.Player || !videoId) return;
@@ -1169,13 +1358,17 @@
     const lines = activeLesson.lines;
     const cur = lines[activeIndex];
     const next = lines[activeIndex + 1];
+    const lineEnd = next ? next.time : cur.time + 5;
 
-    if (loopLine && cur) {
-      const end = next ? next.time : cur.time + 5;
-      if (now >= end - 0.15) {
-        player.seekTo(cur.time, true);
-        return;
-      }
+    if (loopLine && cur && now >= lineEnd - 0.15) {
+      player.seekTo(cur.time, true);
+      return;
+    }
+
+    if (autoPause && cur && pausedAtLineIndex !== activeIndex && now >= lineEnd - 0.15) {
+      pausedAtLineIndex = activeIndex;
+      player.pauseVideo();
+      return;
     }
 
     let found = 0;
@@ -1184,9 +1377,10 @@
       else break;
     }
     if (found !== activeIndex) {
+      pausedAtLineIndex = -1;
       setActiveLine(found, true);
     }
-  }, 250);
+  }, 200);
 
   loadLessons();
 </script>
