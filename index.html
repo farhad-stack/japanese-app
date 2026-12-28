@@ -35,7 +35,7 @@
     frameborder="0" allowfullscreen>
   </iframe>
 
-  <!-- Dictionary Meaning Box (Hidden until you tap a word) -->
+  <!-- Instant Dictionary Meaning Box -->
   <div id="dictBox" style="display: none; background: #0f172a; border: 1px solid #38bdf8; border-radius: 10px; padding: 12px; max-width: 560px; margin: 14px auto 0 auto;">
     <strong id="dictWord" style="font-size: 20px; color: #38bdf8;"></strong>
     <span id="dictRead" style="color: #94a3b8; margin-left: 8px;"></span>
@@ -64,7 +64,28 @@
     const site = "www." + "youtube" + ".com";
     document.getElementById("ytBox").src = "https://" + site + "/embed/aqz-KE-bpKQ";
 
-    // Split sentence into clickable Japanese words
+    // Instant Built-in Starter Dictionary (0ms delay!)
+    const fastDict = {
+      "こんにちは": { r: "こんにちは", d: "hello, good afternoon" },
+      "元気": { r: "げんき", d: "lively, energetic, healthy, well" },
+      "です": { r: "です", d: "to be (polite ending)" },
+      "か": { r: "か", d: "question marker" },
+      "わたし": { r: "わたし", d: "I, me" },
+      "私": { r: "わたし", d: "I, me" },
+      "学生": { r: "がくせい", d: "student" },
+      "先生": { r: "せんせい", d: "teacher" },
+      "日本語": { r: "にほんご", d: "Japanese language" },
+      "勉強": { r: "べんきょう", d: "study" },
+      "今日": { r: "きょう", d: "today" },
+      "毎日": { r: "まいにち", d: "every day" },
+      "食べる": { r: "たべる", d: "to eat" },
+      "行く": { r: "いく", d: "to go" },
+      "見る": { r: "みる", d: "to see, to watch" },
+      "聞く": { r: "きく", d: "to listen, to ask" }
+    };
+
+    const cache = {};
+
     function renderJapanese(sentence) {
       const box = document.getElementById("jpText");
       box.innerHTML = "";
@@ -80,34 +101,50 @@
       }
     }
 
-    // Free Dictionary Lookup via Jisho
     async function lookUp(word) {
       const dictBox = document.getElementById("dictBox");
+      const wEl = document.getElementById("dictWord");
+      const rEl = document.getElementById("dictRead");
+      const dEl = document.getElementById("dictDef");
+
       dictBox.style.display = "block";
-      document.getElementById("dictWord").textContent = word;
-      document.getElementById("dictRead").textContent = "Searching...";
-      document.getElementById("dictDef").textContent = "";
+      wEl.textContent = word;
+
+      // 1. Check instant local dictionary or memory cache first
+      const hit = fastDict[word] || cache[word];
+      if (hit) {
+        rEl.textContent = hit.r ? "(" + hit.r + ")" : "";
+        dEl.textContent = hit.d;
+        return;
+      }
+
+      // 2. Direct fast API lookup (no slow proxy!)
+      rEl.textContent = "Looking up...";
+      dEl.textContent = "";
 
       try {
-        const jisho = "https://" + "jisho" + ".org/api/v1/search/words?keyword=" + encodeURIComponent(word);
-        const proxy = "https://api." + "allorigins" + ".win/get?url=" + encodeURIComponent(jisho);
-        const res = await fetch(proxy);
-        const json = await res.json();
-        const data = JSON.parse(json.contents);
+        const api = "https://" + "jotoba" + ".de/api/search/words";
+        const res = await fetch(api, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: word, language: "English", no_english: false })
+        });
+        const data = await res.json();
 
-        if (data.data && data.data.length > 0) {
-          const item = data.data[0];
-          const jp = item.japanese[0] || {};
-          document.getElementById("dictWord").textContent = jp.word || jp.reading || word;
-          document.getElementById("dictRead").textContent = jp.reading ? "(" + jp.reading + ")" : "";
-          document.getElementById("dictDef").textContent = item.senses[0].english_definitions.join(", ");
+        if (data.words && data.words.length > 0) {
+          const item = data.words[0];
+          const reading = item.reading ? item.reading.kana : "";
+          const defs = item.senses[0].glosses.slice(0, 3).join(", ");
+          cache[word] = { r: reading, d: defs };
+          rEl.textContent = reading ? "(" + reading + ")" : "";
+          dEl.textContent = defs;
         } else {
-          document.getElementById("dictRead").textContent = "";
-          document.getElementById("dictDef").textContent = "Meaning not found.";
+          rEl.textContent = "";
+          dEl.textContent = "Meaning not found.";
         }
       } catch (e) {
-        document.getElementById("dictRead").textContent = "";
-        document.getElementById("dictDef").textContent = "Could not connect to dictionary.";
+        rEl.textContent = "";
+        dEl.textContent = "Dictionary offline. Check internet.";
       }
     }
 
@@ -125,7 +162,6 @@
       if (en) document.getElementById("enText").textContent = en;
     }
 
-    // Load initial sentence as clickable words
     renderJapanese("こんにちは、元気ですか。");
   </script>
 
