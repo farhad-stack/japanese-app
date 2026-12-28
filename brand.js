@@ -1,21 +1,23 @@
-(function () {
-  document.documentElement.setAttribute("translate", "no");
-  document.documentElement.classList.add("notranslate");
-
-  function applyBrand() {
-    if (document.title.includes("KikuJP")) {
-      document.title = document.title.replace(/KikuJP/g, "FarhadJP");
+{
+  "name": "FarhadJP — Japanese N5 Studio",
+  "short_name": "FarhadJP",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
-    document.querySelectorAll(".brand, header, h1, title").forEach(el => {
-      if (el.innerHTML && el.innerHTML.includes("KikuJP")) {
-        el.innerHTML = el.innerHTML.replace(/KikuJP/g, "FarhadJP");
-      }
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyBrand);
-  } else {
-    applyBrand();
-  }
-})();
+  ]
+}
