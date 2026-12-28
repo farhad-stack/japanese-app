@@ -21,7 +21,6 @@
 </head>
 <body>
 
-  <!-- Top Navigation -->
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
     <h2 style="color:#38bdf8; margin:0; font-size:20px;">My Japanese App</h2>
     <div>
@@ -30,7 +29,7 @@
     </div>
   </div>
 
-  <!-- TAB 1: WATCH SCREEN -->
+  <!-- WATCH SCREEN -->
   <div id="watchTab">
     <button onclick="toggleSetup()">+ Paste YouTube Video & Transcript</button>
 
@@ -42,7 +41,7 @@
         <option value="N3 Intermediate">Level: N3 Intermediate</option>
       </select>
       <input id="urlInput" type="text" placeholder="YouTube URL or 11-letter ID (e.g. rjmKQ-fjnyQ)" />
-      <textarea id="rawInput" rows="5" placeholder="Paste directly from YouTube 'Show transcript' (timestamps + Japanese + English)..."></textarea>
+      <textarea id="rawInput" rows="5" placeholder="Paste directly from YouTube 'Show transcript' (single box!)..."></textarea>
       <button class="primary" onclick="loadCustom()">Save to Library & Watch</button>
     </div>
 
@@ -73,7 +72,7 @@
     <div id="lineList" style="max-height:220px; overflow-y:auto; margin-top:12px; border:1px solid #1e293b; border-radius:10px;"></div>
   </div>
 
-  <!-- TAB 2: VIDEO LIBRARY BY LEVEL -->
+  <!-- LIBRARY SCREEN -->
   <div id="libTab" style="display:none; text-align:left;">
     <div style="margin-bottom:12px; text-align:center;">
       <button class="primary" onclick="filterLib('ALL')">All Levels</button>
@@ -149,7 +148,6 @@
       showTab("watch");
     }
 
-    // Smart YouTube Transcript Parser (handles "0:19 これは何ですか？ What is this?")
     function parseTranscript(raw) {
       const result = [];
       const chunks = raw.trim().split(/\n+/);
@@ -168,7 +166,6 @@
           currentTime = parseInt(inlineTime[1]) * 60 + parseInt(inlineTime[2]);
           line = inlineTime[3];
         }
-        // Split Japanese part and English part if on same line
         const splitMatch = line.match(/^([^\x00-\x7F]+(?:[\s\x00-\x7F]*[^\x00-\x7F]+)*[。！？!?]?)\s*(.*)$/);
         if (splitMatch && splitMatch[1]) {
           result.push({ start: currentTime, jp: splitMatch[1].trim(), en: (splitMatch[2] || "").trim() });
@@ -219,3 +216,6 @@
       const list = document.getElementById("lineList");
       list.innerHTML = "";
       lines.forEach((l, i) => {
+        const div = document.createElement("div");
+        div.className = "line-item" + (i === idx ? " active" : "");
+        const mins = Math.floor(l.start / 60);
