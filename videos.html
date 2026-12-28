@@ -496,14 +496,10 @@
     return m ? m[1] : "";
   }
 
-  // Smart Global Timestamp + Bilingual Splitter
-  // Fixes YouTube copy-paste text like "0:011 secondこんにちは！ Hello! 0:1010 secondsそれじゃ..."
   function parseTranscript(rawText) {
     let text = (rawText || "").replace(/\r\n/g, "\n").trim();
     if (!text) return [];
 
-    // Match timestamps including optional YouTube screen-reader suffixes like:
-    // "0:011 second", "0:1010 seconds", "1:001 minute", "1:081 minute, 8 seconds", "0:15"
     const stampRegex = /(?:^|[\s\n\[\(])(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[\.,]\d+)?(?:\s*\d+\s*(?:hours?|minutes?|seconds?)(?:,\s*\d+\s*(?:hours?|minutes?|seconds?))*)?[\]\)]?/gi;
 
     let matches = [];
@@ -511,7 +507,6 @@
     while ((m = stampRegex.exec(text)) !== null) {
       let fullMatch = m[0];
       let startIdx = m.index;
-      // Avoid matching inside a decimal or weird number if preceded by a digit
       if (startIdx > 0 && /\d/.test(text[startIdx - 1])) continue;
       let h = m[1] ? Number(m[1]) : 0;
       let min = Number(m[2]);
@@ -529,13 +524,10 @@
       let clean = chunk.replace(/\s+/g, " ").trim();
       if (!clean) return { jp: "", en: "" };
 
-      // Check if chunk has both Japanese characters and English letters
       let hasJp = jpCharRegex.test(clean);
       let hasEn = /[A-Za-z]{2,}/.test(clean);
 
       if (hasJp && hasEn) {
-        // Find where Japanese ends and English translation starts
-        // Usually Japanese sentence ends with 。！？ or JP character followed by space + Capital English letter
         let boundary = clean.search(/([。！？\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF])\s+([A-Z][a-z'"]|[A-Z]{2,}|I\s|I'm|It's|What|How|Why|When|Where|Who|This|That|These|Those|There|Here|Let's|Okay|Yes|No|Please|Thank|Today|Tomorrow|Yesterday)/);
         if (boundary !== -1) {
           let jpPart = clean.slice(0, boundary + 1).trim();
@@ -544,7 +536,6 @@
         }
       }
 
-      if (hasJp) return { jp: clean, en: "" };
       return { jp: clean, en: "" };
     }
 
@@ -568,7 +559,6 @@
       return results;
     }
 
-    // Fallback: line-by-line if no timestamps found
     let lines = text.split("\n").map(l => l.trim()).filter(Boolean);
     lines.forEach((line, idx) => {
       let split = splitJpAndEn(line);
