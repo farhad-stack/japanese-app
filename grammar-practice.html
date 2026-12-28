@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KikuJP — N5 Grammar Dojo & Practice</title>
+  <title>KikuJP — N5 Grammar Dojo & Unlimited Practice</title>
   <style>
     :root {
       --bg: #090d16;
@@ -30,7 +30,7 @@
       color: var(--text);
       line-height: 1.55;
       min-height: 100vh;
-      padding-bottom: 48px;
+      padding-bottom: 54px;
     }
 
     header {
@@ -186,16 +186,34 @@
     }
 
     /* Section Headings */
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 22px 0 12px;
+    }
+
     .section-label {
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--accent);
-      margin: 18px 0 10px;
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .score-pill {
+      background: var(--accent-glow);
+      border: 1px solid var(--border-active);
+      color: var(--accent);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
     }
 
     /* Grammar Point Cards */
@@ -258,24 +276,43 @@
     .hide-romaji .ex-romaji { display: none; }
     .hide-en .ex-en { display: none; }
 
-    /* Practice Quiz Cards */
+    /* Auto-Generated Quiz Cards */
     .drill-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px 18px;
       margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .drill-card.solved {
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .drill-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: var(--accent-glow);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
     }
 
     .drill-prompt {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 700;
       margin-bottom: 12px;
+      color: #fff;
     }
 
     .options-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 8px;
     }
 
@@ -285,7 +322,7 @@
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 10px 12px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 600;
       cursor: pointer;
       transition: 0.14s;
@@ -308,7 +345,7 @@
       margin-top: 10px;
       font-size: 0.88rem;
       font-weight: 600;
-      min-height: 22px;
+      min-height: 20px;
     }
 
     /* Sentence Builder Scramble */
@@ -317,11 +354,11 @@
       border: 1px solid var(--border-active);
       border-radius: 14px;
       padding: 16px 18px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     .scramble-en {
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       font-weight: 600;
       color: #e2e8f0;
       margin-bottom: 10px;
@@ -387,7 +424,7 @@
     <div>
       <h1 id="lesson-heading">Loading Lesson...</h1>
       <div style="font-size:0.84rem; color:var(--text-dim); margin-top:3px;">
-        Read the examples with audio, then complete the quiz & sentence builder below.
+        Study the patterns with audio, then practice with auto-generated quizzes & sentence drills.
       </div>
     </div>
     <div class="toggle-row">
@@ -398,21 +435,31 @@
   </section>
 
   <!-- Grammar Points & Examples -->
-  <div class="section-label">📘 Grammar Rules & Audio Examples</div>
+  <div class="section-header-row">
+    <div class="section-label">📘 Grammar Rules & Audio Examples</div>
+  </div>
   <div id="points-container"></div>
 
-  <!-- Fill-in-the-Blank Practice -->
-  <div class="section-label">✍️ Particle & Conjugation Practice</div>
+  <!-- Auto-Changing Practice Quiz -->
+  <div class="section-header-row">
+    <div class="section-label">✍️ Auto-Changing Practice Quiz</div>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span class="score-pill" id="quiz-score-pill">Score: 0 / 0</span>
+      <button class="btn primary" onclick="regenerateQuiz()">🔄 New Quiz Set</button>
+    </div>
+  </div>
   <div id="drills-container"></div>
 
   <!-- Sentence Builder Scramble -->
-  <div class="section-label">🔀 Sentence Builder Drill</div>
+  <div class="section-header-row">
+    <div class="section-label">🔀 Sentence Builder Drill</div>
+  </div>
   <div class="scramble-card">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-      <span style="font-size:0.82rem; color:var(--accent); font-weight:700;">BUILD THIS SENTENCE IN JAPANESE:</span>
+      <span style="font-size:0.82rem; color:var(--accent); font-weight:700;" id="scramble-counter">SENTENCE 1 OF 1</span>
       <div style="display:flex; gap:6px;">
         <button class="btn" onclick="speakJP(currentScrambleTarget)">🔊 Hint Audio</button>
-        <button class="btn" onclick="nextScramble()">Next Sentence ↻</button>
+        <button class="btn primary" onclick="nextScramble()">Next Sentence ↻</button>
       </div>
     </div>
     <div class="scramble-en" id="scramble-en">Loading...</div>
@@ -433,6 +480,9 @@
   let showRomaji = true;
   let showEn = true;
 
+  let activeQuizList = [];
+  let solvedMap = {};
+
   function speakJP(text) {
     if (!text || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
@@ -448,6 +498,15 @@
 
   function escapeAttr(str) {
     return String(str).replace(/'/g, "\\'");
+  }
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
   }
 
   function renderLessonGrid() {
@@ -499,6 +558,145 @@
     }
   }
 
+  // Dynamic Auto-Quiz Generator (creates fresh questions from all lesson examples & drills)
+  function buildDynamicQuizSet(lesson) {
+    const generated = [];
+    const seenPrompts = new Set();
+
+    // 1. Include the core lesson drills
+    (lesson.drills || []).forEach(d => {
+      seenPrompts.add(d.prompt);
+      generated.push({
+        type: "Core Grammar Drill",
+        prompt: d.prompt,
+        options: shuffleArray(d.options),
+        answer: d.answer,
+        hint: d.hint,
+        speakText: d.prompt.split("(")[0].replace("___", d.answer).trim()
+      });
+    });
+
+    // Collect all examples in this lesson + neighbor lessons for distractors
+    const allExamples = [];
+    lesson.points.forEach(pt => {
+      pt.examples.forEach(ex => allExamples.push({ ...ex, pattern: pt.pattern }));
+    });
+
+    const distractorPool = [];
+    Object.values(DATA).forEach(l => {
+      (l.points || []).forEach(pt => {
+        (pt.examples || []).forEach(ex => distractorPool.push(ex));
+      });
+    });
+
+    const particles = ["は", "を", "に", "で", "へ", "が", "も", "の", "と", "から", "まで", "より"];
+
+    // 2. Auto-generate Particle & Ending Fill-in-the-Blank questions from every example sentence
+    allExamples.forEach(ex => {
+      const tokens = ex.jp.trim().split(/\s+/);
+      if (tokens.length >= 2) {
+        // Look for a token ending in a common particle (e.g. "わたしは" -> blank out "は")
+        for (const tok of shuffleArray(tokens)) {
+          const cleanTok = tok.replace(/[。！？、]/g, "");
+          const matchedP = particles.find(p => cleanTok.length > p.length && cleanTok.endsWith(p));
+          if (matchedP) {
+            const stem = cleanTok.slice(0, -matchedP.length);
+            const blankedSentence = ex.jp.replace(tok, `${stem} [ ___ ]`);
+            const promptText = `${blankedSentence} (${ex.en})`;
+            if (!seenPrompts.has(promptText)) {
+              seenPrompts.add(promptText);
+              const wrongOpts = shuffleArray(particles.filter(p => p !== matchedP)).slice(0, 3);
+              generated.push({
+                type: "Particle Challenge",
+                prompt: promptText,
+                options: shuffleArray([matchedP, ...wrongOpts]),
+                answer: matchedP,
+                hint: `Pattern: ${ex.pattern}`,
+                speakText: ex.jp
+              });
+              break;
+            }
+          }
+        }
+      }
+
+      // 3. Auto-generate Sentence Translation Match (English -> Choose the right Japanese sentence)
+      const transPrompt = `How do you say: "${ex.en}"?`;
+      if (!seenPrompts.has(transPrompt) && distractorPool.length >= 4) {
+        seenPrompts.add(transPrompt);
+        const wrongSentences = shuffleArray(
+          distractorPool.filter(item => item.jp !== ex.jp).map(item => item.jp)
+        ).slice(0, 3);
+        generated.push({
+          type: "Sentence Translation",
+          prompt: transPrompt,
+          options: shuffleArray([ex.jp, ...wrongSentences]),
+          answer: ex.jp,
+          hint: `${ex.romaji}`,
+          speakText: ex.jp
+        });
+      }
+    });
+
+    // Return up to 10 randomized questions per round
+    return shuffleArray(generated).slice(0, 10);
+  }
+
+  function regenerateQuiz() {
+    const lesson = DATA[currentLesson];
+    if (!lesson) return;
+    activeQuizList = buildDynamicQuizSet(lesson);
+    solvedMap = {};
+    updateScorePill();
+    renderQuizCards();
+  }
+
+  function updateScorePill() {
+    const total = activeQuizList.length;
+    const correctCount = Object.values(solvedMap).filter(Boolean).length;
+    document.getElementById("quiz-score-pill").textContent = `Score: ${correctCount} / ${total}`;
+  }
+
+  function renderQuizCards() {
+    const drillsEl = document.getElementById("drills-container");
+    drillsEl.innerHTML = activeQuizList.map((q, idx) => `
+      <div class="drill-card" id="drill-${idx}">
+        <div class="drill-badge">Question ${idx + 1} • ${escapeHtml(q.type)}</div>
+        <div class="drill-prompt">${escapeHtml(q.prompt)}</div>
+        <div class="options-grid">
+          ${q.options.map(opt => `
+            <button class="opt-btn" onclick="checkDrill(${idx}, '${escapeAttr(opt)}', this)">${escapeHtml(opt)}</button>
+          `).join("")}
+        </div>
+        <div class="drill-feedback" id="drill-fb-${idx}"></div>
+      </div>
+    `).join("");
+  }
+
+  function checkDrill(idx, chosen, btnEl) {
+    const q = activeQuizList[idx];
+    if (!q) return;
+    const fb = document.getElementById(`drill-fb-${idx}`);
+    const card = document.getElementById(`drill-${idx}`);
+
+    card.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
+
+    if (chosen === q.answer) {
+      btnEl.classList.add("correct");
+      card.classList.add("solved");
+      solvedMap[idx] = true;
+      fb.textContent = `✅ Correct! ${q.hint}`;
+      fb.style.color = "var(--success)";
+      speakJP(q.speakText);
+    } else {
+      btnEl.classList.add("wrong");
+      if (!solvedMap[idx]) solvedMap[idx] = false;
+      fb.textContent = `❌ Try again — Hint: ${q.hint}`;
+      fb.style.color = "var(--danger)";
+    }
+    updateScorePill();
+  }
+
   function selectLesson(num) {
     currentLesson = num;
     localStorage.setItem("kikujp_grammar_last_lesson", String(num));
@@ -536,45 +734,8 @@
       </div>
     `).join("");
 
-    // Render Multiple-Choice Practice Drills
-    const drillsEl = document.getElementById("drills-container");
-    drillsEl.innerHTML = lesson.drills.map((d, idx) => {
-      const shuffledOpts = [...d.options].sort(() => Math.random() - 0.5);
-      return `
-        <div class="drill-card" id="drill-${idx}">
-          <div class="drill-prompt">${idx + 1}. ${escapeHtml(d.prompt)}</div>
-          <div class="options-grid">
-            ${shuffledOpts.map(opt => `
-              <button class="opt-btn" onclick="checkDrill(${idx}, '${escapeAttr(opt)}', this)">${escapeHtml(opt)}</button>
-            `).join("")}
-          </div>
-          <div class="drill-feedback" id="drill-fb-${idx}"></div>
-        </div>
-      `;
-    }).join("");
-
+    regenerateQuiz();
     initScramblePool(lesson);
-  }
-
-  function checkDrill(idx, chosen, btnEl) {
-    const lesson = DATA[currentLesson];
-    const drill = lesson.drills[idx];
-    const fb = document.getElementById(`drill-fb-${idx}`);
-    const card = document.getElementById(`drill-${idx}`);
-
-    card.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("correct", "wrong"));
-
-    if (chosen === drill.answer) {
-      btnEl.classList.add("correct");
-      fb.textContent = `✅ Correct! ${drill.hint}`;
-      fb.style.color = "var(--success)";
-      const completedSentence = drill.prompt.split("(")[0].replace("___", drill.answer).trim();
-      speakJP(completedSentence);
-    } else {
-      btnEl.classList.add("wrong");
-      fb.textContent = `❌ Not quite — Hint: ${drill.hint}`;
-      fb.style.color = "var(--danger)";
-    }
   }
 
   // Sentence Builder Scramble Logic
@@ -590,6 +751,7 @@
     lesson.points.forEach(pt => {
       pt.examples.forEach(ex => lessonExamples.push(ex));
     });
+    lessonExamples = shuffleArray(lessonExamples);
     scrambleIdx = 0;
     loadScramble(0);
   }
@@ -604,14 +766,14 @@
     const ex = lessonExamples[idx];
     if (!ex) return;
     currentScrambleTarget = ex.jp.replace(/\s+/g, "");
+    document.getElementById("scramble-counter").textContent = `SENTENCE ${idx + 1} OF ${lessonExamples.length}`;
     document.getElementById("scramble-en").textContent = ex.en;
     document.getElementById("scramble-feedback").textContent = "";
 
-    // Split by existing spaces in example sentences (which cleanly separate bunsetsu phrases)
     const chunks = ex.jp.trim().split(/\s+/).filter(Boolean);
     targetTokens = chunks.length > 1 ? chunks : ex.jp.split("");
     chosenTokens = [];
-    poolTokens = [...targetTokens].sort(() => Math.random() - 0.5);
+    poolTokens = shuffleArray(targetTokens);
     renderScramble();
   }
 
