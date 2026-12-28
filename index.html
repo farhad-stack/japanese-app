@@ -4,6 +4,20 @@
 
   <h2>My Japanese Listening App</h2>
 
+  <!-- Paste Any YouTube Link & Sentences -->
+  <div style="background: #1e293b; padding: 14px; border-radius: 12px; max-width: 560px; margin: 0 auto 16px auto;">
+    <input id="urlInput" type="text" placeholder="Paste YouTube link here..." 
+           style="width: 90%; padding: 8px; margin-bottom: 8px; border-radius: 6px; border: none;" />
+    <input id="jpInput" type="text" placeholder="Paste Japanese sentence..." 
+           style="width: 90%; padding: 8px; margin-bottom: 8px; border-radius: 6px; border: none;" />
+    <input id="enInput" type="text" placeholder="Paste English meaning..." 
+           style="width: 90%; padding: 8px; margin-bottom: 10px; border-radius: 6px; border: none;" />
+    <br>
+    <button onclick="loadCustom()" style="padding: 8px 18px; font-size: 15px; background: #0284c7; color: white; border: none; border-radius: 6px; cursor: pointer;">
+      Load Video & Text
+    </button>
+  </div>
+
   <!-- Video Box -->
   <iframe id="ytBox" width="100%" height="315" style="max-width: 560px; border-radius: 12px;"
     frameborder="0" allowfullscreen>
@@ -31,8 +45,21 @@
 
   <script>
     const site = "www." + "youtube" + ".com";
-    const videoId = "aqz-KE-bpKQ";
-    document.getElementById("ytBox").src = "https://" + site + "/embed/" + videoId;
+    document.getElementById("ytBox").src = "https://" + site + "/embed/aqz-KE-bpKQ";
+
+    function loadCustom() {
+      const url = document.getElementById("urlInput").value.trim();
+      const jp = document.getElementById("jpInput").value.trim();
+      const en = document.getElementById("enInput").value.trim();
+
+      if (url) {
+        const match = url.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);
+        const id = match ? match[1] : url;
+        document.getElementById("ytBox").src = "https://" + site + "/embed/" + id;
+      }
+      if (jp) document.getElementById("jpText").textContent = jp;
+      if (en) document.getElementById("enText").textContent = en;
+    }
   </script>
 
 </body>
