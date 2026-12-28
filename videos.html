@@ -170,7 +170,7 @@
       background: #0f172a;
     }
     .transcript-list {
-      max-height: 340px;
+      max-height: 380px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -184,7 +184,7 @@
       border: 1px solid transparent;
       cursor: pointer;
       display: grid;
-      grid-template-columns: 54px 1fr;
+      grid-template-columns: 58px 1fr;
       gap: 8px;
       align-items: start;
     }
@@ -204,7 +204,7 @@
       margin-bottom: 10px;
       font-family: inherit;
     }
-    textarea { min-height: 170px; resize: vertical; }
+    textarea { min-height: 190px; resize: vertical; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
     .lib-card {
@@ -253,7 +253,10 @@
           <span class="badge" id="lessonLevelBadge">N5</span>
           <strong id="lessonTitleDisplay" style="margin-left:6px;font-size:1rem;">Loading...</strong>
         </div>
-        <button class="btn" onclick="speakLine()">🔊 Speak Line</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn" onclick="openQuickEdit()">✏️ Edit Transcript</button>
+          <button class="btn" onclick="speakLine()">🔊 Speak Line</button>
+        </div>
       </div>
 
       <div class="video-wrap">
@@ -350,17 +353,17 @@
     <div id="libraryList"></div>
   </div>
 
-  <!-- IMPORT TRANSCRIPT TAB -->
+  <!-- IMPORT / EDIT TRANSCRIPT TAB -->
   <div id="importView" class="card hidden">
-    <h3 style="margin-bottom:6px;">+ Paste YouTube Video & Long Transcript</h3>
+    <h3 style="margin-bottom:6px;" id="importFormTitle">+ Paste YouTube Video & Full Transcript</h3>
     <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">
-      Supports 7+ minute transcripts even when timestamps, Japanese, and English are on separate lines. If English is missing, it will auto-translate!
+      Paste the entire transcript from YouTube (any length: 5, 10, or 30+ minutes). Supports timestamps on separate lines or inline, plus automatic English translation.
     </p>
 
     <div class="grid-2">
       <div>
         <label style="font-size:0.82rem;color:var(--muted);">Video Title</label>
-        <input type="text" id="impTitle" placeholder="e.g., Japanese in the Park" />
+        <input type="text" id="impTitle" placeholder="e.g., Comprehensible Japanese — At the Park" />
       </div>
       <div>
         <label style="font-size:0.82rem;color:var(--muted);">YouTube URL or 11-char Video ID</label>
@@ -385,7 +388,7 @@
       </div>
     </div>
 
-    <label style="font-size:0.82rem;color:var(--muted);">Paste Transcript (Timestamps + Japanese + Optional English)</label>
+    <label style="font-size:0.82rem;color:var(--muted);">Paste Full Transcript (Timestamps + Japanese + Optional English)</label>
     <textarea id="impText" placeholder="0:00
 こんにちは。
 Hello.
@@ -394,7 +397,7 @@ Hello.
 Today I am going to the park."></textarea>
 
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-      <button class="btn primary" id="saveVideoBtn" onclick="importAndSave()">Save & Watch Video</button>
+      <button class="btn primary" id="saveVideoBtn" onclick="importAndSave()">Save & Watch Full Video</button>
       <span id="importStatus" class="status-msg" style="margin:0;"></span>
     </div>
   </div>
@@ -402,7 +405,6 @@ Today I am going to the park."></textarea>
 </div>
 
 <script>
-  // Built-in Starter Video
   const DEFAULT_VIDEOS = [
     {
       id: "builtin_park",
@@ -420,7 +422,6 @@ Today I am going to the park."></textarea>
     }
   ];
 
-  // Offline Kana to Romaji Converter
   const KANA_MAP = {
     "きゃ":"kya","きゅ":"kyu","きょ":"kyo","しゃ":"sha","しゅ":"shu","しょ":"sho",
     "ちゃ":"cha","ちゅ":"chu","ちょ":"cho","にゃ":"nya","にゅ":"nyu","にょ":"nyo",
@@ -449,7 +450,6 @@ Today I am going to the park."></textarea>
 
   function toRomaji(text) {
     if (!text) return "";
-    // Convert Katakana to Hiragana first
     let hira = text.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
     let out = "";
     for (let i = 0; i < hira.length; i++) {
@@ -476,30 +476,6 @@ Today I am going to the park."></textarea>
     return out;
   }
 
-  // Starter Instant Dictionary
-  const MINI_DICT = {
-    "こんにちは": { ro: "konnichiwa", en: "hello / good afternoon" },
-    "今日": { ro: "kyou", en: "today" },
-    "は": { ro: "wa", en: "topic marker" },
-    "公園": { ro: "kouen", en: "park" },
-    "に": { ro: "ni", en: "to / at / in" },
-    "来ました": { ro: "kimashita", en: "came (polite past)" },
-    "とても": { ro: "totemo", en: "very" },
-    "いい": { ro: "ii", en: "good / nice" },
-    "天気": { ro: "tenki", en: "weather" },
-    "です": { ro: "desu", en: "is / am / are" },
-    "ね": { ro: "ne", en: "isn't it? (particle)" },
-    "あそこ": { ro: "asoko", en: "over there" },
-    "大きい": { ro: "ookii", en: "big / large" },
-    "木": { ro: "ki", en: "tree" },
-    "が": { ro: "ga", en: "subject marker" },
-    "あります": { ro: "arimasu", en: "there is (inanimate)" },
-    "鳥": { ro: "tori", en: "bird" },
-    "歌っています": { ro: "utatte imasu", en: "is singing" },
-    "ベンチ": { ro: "benchi", en: "bench" },
-    "座りましょう": { ro: "suwarimashou", en: "let's sit" }
-  };
-
   let videos = [];
   let currentVideo = null;
   let currentIdx = 0;
@@ -515,7 +491,7 @@ Today I am going to the park."></textarea>
   function loadVideos() {
     let saved = [];
     try { saved = JSON.parse(localStorage.getItem("kikujp_videos") || "[]"); } catch (e) {}
-    videos = [...DEFAULT_VIDEOS, ...saved];
+    videos = [...saved, ...DEFAULT_VIDEOS];
   }
 
   function extractVideoId(input) {
@@ -525,43 +501,43 @@ Today I am going to the park."></textarea>
     return m ? m[1] : "";
   }
 
-  // Robust Multi-Line Timestamp Parser (Handles 7+ minute transcripts cleanly)
+  // Universal Full-Length Transcript Parser (handles all timestamp & multi-line styles)
   function parseTranscript(rawText) {
     const rawLines = rawText.replace(/\r\n/g, "\n").split("\n").map(l => l.trim()).filter(Boolean);
-    const timeRegex = /^(\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?$/;
-    const inlineTimeRegex = /^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:\.\d+)?\s+(.+)$/;
+    const pureTimeRegex = /^[\[\(]?(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[\.,]\d+)?[\]\)]?$/;
+    const leadingTimeRegex = /^[\[\(]?(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[\.,]\d+)?[\]\)]?\s+(.+)$/;
     const jpCharRegex = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/;
 
     let blocks = [];
     let current = null;
 
-    function timeToSec(tStr) {
-      let clean = tStr.split(".")[0];
-      let parts = clean.split(":").map(Number);
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      return 0;
+    function makeSec(hStr, mStr, sStr) {
+      return (hStr ? Number(hStr) : 0) * 3600 + Number(mStr) * 60 + Number(sStr);
     }
 
     for (let line of rawLines) {
-      if (timeRegex.test(line)) {
-        if (current && (current.jpLines.length || current.enLines.length)) {
-          blocks.push(current);
-        }
-        current = { time: timeToSec(line), jpLines: [], enLines: [] };
+      // Skip SRT sequence numbers like "1", "2", "3" on their own line
+      if (/^\d+$/.test(line)) continue;
+      // Skip SRT range line like "00:00:01,000 --> 00:00:04,000"
+      let srtMatch = line.match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})[\.,]\d+\s*-->/);
+      if (srtMatch) {
+        if (current && (current.jpLines.length || current.enLines.length)) blocks.push(current);
+        current = { time: makeSec(srtMatch[1], srtMatch[2], srtMatch[3]), jpLines: [], enLines: [] };
         continue;
       }
 
-      let inlineMatch = line.match(inlineTimeRegex);
-      if (inlineMatch) {
-        if (current && (current.jpLines.length || current.enLines.length)) {
-          blocks.push(current);
-        }
-        let h = inlineMatch[1] ? Number(inlineMatch[1]) : 0;
-        let m = Number(inlineMatch[2]);
-        let s = Number(inlineMatch[3]);
-        let rest = inlineMatch[4].trim();
-        current = { time: h * 3600 + m * 60 + s, jpLines: [], enLines: [] };
+      let pureMatch = line.match(pureTimeRegex);
+      if (pureMatch) {
+        if (current && (current.jpLines.length || current.enLines.length)) blocks.push(current);
+        current = { time: makeSec(pureMatch[1], pureMatch[2], pureMatch[3]), jpLines: [], enLines: [] };
+        continue;
+      }
+
+      let leadMatch = line.match(leadingTimeRegex);
+      if (leadMatch) {
+        if (current && (current.jpLines.length || current.enLines.length)) blocks.push(current);
+        let rest = leadMatch[4].trim();
+        current = { time: makeSec(leadMatch[1], leadMatch[2], leadMatch[3]), jpLines: [], enLines: [] };
         if (jpCharRegex.test(rest)) current.jpLines.push(rest);
         else current.enLines.push(rest);
         continue;
@@ -571,8 +547,19 @@ Today I am going to the park."></textarea>
         current = { time: blocks.length * 4, jpLines: [], enLines: [] };
       }
 
-      if (jpCharRegex.test(line)) {
-        current.jpLines.push(line);
+      // If a single line contains both Japanese and English separated by " / " or " | " or " - "
+      if (jpCharRegex.test(line) && /\s[\/|]\s/.test(line)) {
+        let parts = line.split(/\s[\/|]\s/);
+        current.jpLines.push(parts[0].trim());
+        current.enLines.push(parts.slice(1).join(" ").trim());
+      } else if (jpCharRegex.test(line)) {
+        // If current block already has Japanese AND English, this new Japanese line is a new subtitle!
+        if (current.jpLines.length > 0 && current.enLines.length > 0) {
+          blocks.push(current);
+          current = { time: current.time + 3, jpLines: [line], enLines: [] };
+        } else {
+          current.jpLines.push(line);
+        }
       } else {
         current.enLines.push(line);
       }
@@ -589,23 +576,52 @@ Today I am going to the park."></textarea>
     }));
   }
 
-  async function translateBatchIfNeeded(lines, shouldTranslate) {
+  // Fast Chunked Translation (prevents API blocking on 7+ minute videos)
+  async function translateBatchSafely(lines, shouldTranslate, statusEl) {
     if (!shouldTranslate) return lines;
+    let missingIndices = [];
     for (let i = 0; i < lines.length; i++) {
-      if (!lines[i].en && lines[i].jp) {
-        try {
-          let url = "https://translated.net" + encodeURIComponent(lines[i].jp) + "&langpair=ja|en";
-          let res = await fetch(url);
-          let data = await res.json();
-          if (data && data.responseData && data.responseData.translatedText) {
-            lines[i].en = data.responseData.translatedText;
-          }
-        } catch (e) {
-          lines[i].en = "";
+      if (!lines[i].en && lines[i].jp) missingIndices.push(i);
+    }
+    if (!missingIndices.length) return lines;
+
+    const BATCH_SIZE = 8;
+    for (let start = 0; start < missingIndices.length; start += BATCH_SIZE) {
+      let chunk = missingIndices.slice(start, start + BATCH_SIZE);
+      if (statusEl) {
+        statusEl.textContent = `Translating lines ${start + 1}–${Math.min(start + BATCH_SIZE, missingIndices.length)} of ${missingIndices.length}...`;
+      }
+      let joined = chunk.map(idx => lines[idx].jp).join("\n");
+      try {
+        let controller = new AbortController();
+        let timer = setTimeout(() => controller.abort(), 5000);
+        let url = "https://translated.net" + encodeURIComponent(joined) + "&langpair=ja|en";
+        let res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        let data = await res.json();
+        if (data && data.responseData && data.responseData.translatedText) {
+          let parts = data.responseData.translatedText.split("\n");
+          chunk.forEach((lineIdx, pIdx) => {
+            if (parts[pIdx]) lines[lineIdx].en = parts[pIdx].trim();
+          });
         }
+      } catch (e) {
+        // Stop external translation if offline/rate-limited so all Japanese lines still save instantly
+        break;
       }
     }
     return lines;
+  }
+
+  function openQuickEdit() {
+    if (!currentVideo) return;
+    switchTab("import");
+    document.getElementById("importFormTitle").textContent = "✏️ Edit or Paste Full Transcript";
+    document.getElementById("impTitle").value = currentVideo.title;
+    document.getElementById("impUrl").value = currentVideo.videoId;
+    document.getElementById("impLevel").value = currentVideo.level || "N5";
+    let formatted = currentVideo.lines.map(l => `${formatSec(l.time)}\n${l.jp}${l.en ? "\n" + l.en : ""}`).join("\n");
+    document.getElementById("impText").value = formatted;
   }
 
   async function importAndSave() {
@@ -631,36 +647,37 @@ Today I am going to the park."></textarea>
 
     btn.disabled = true;
     status.style.color = "var(--amber)";
-    status.textContent = "Processing " + parsed.length + " lines...";
+    status.textContent = "Parsing " + parsed.length + " lines...";
 
-    parsed = await translateBatchIfNeeded(parsed, autoTr);
+    parsed = await translateBatchSafely(parsed, autoTr, status);
 
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem("kikujp_videos") || "[]"); } catch (e) {}
+
+    // Replace existing custom video with same YouTube ID if editing, otherwise add new
+    let existingIdx = saved.findIndex(v => v.videoId === videoId);
     let newItem = {
-      id: "vid_" + Date.now(),
+      id: existingIdx >= 0 ? saved[existingIdx].id : "vid_" + Date.now(),
       videoId,
       title,
       level,
       lines: parsed
     };
+    if (existingIdx >= 0) saved[existingIdx] = newItem;
+    else saved.unshift(newItem);
 
-    let saved = [];
-    try { saved = JSON.parse(localStorage.getItem("kikujp_videos") || "[]"); } catch (e) {}
-    saved.unshift(newItem);
     localStorage.setItem("kikujp_videos", JSON.stringify(saved));
 
     loadVideos();
     btn.disabled = false;
     status.style.color = "var(--green)";
-    status.textContent = "Saved " + parsed.length + " lines!";
-    document.getElementById("impTitle").value = "";
-    document.getElementById("impUrl").value = "";
-    document.getElementById("impText").value = "";
+    status.textContent = "Saved all " + parsed.length + " subtitle lines!";
+    document.getElementById("importFormTitle").textContent = "+ Paste YouTube Video & Full Transcript";
 
     selectVideo(newItem.id);
     switchTab("watch");
   }
 
-  // YouTube IFrame API Setup
   function loadYouTubeAPI() {
     let tag = document.createElement("script");
     tag.src = "https://www." + "youtube" + ".com/iframe_api";
@@ -692,8 +709,10 @@ Today I am going to the park."></textarea>
   }
 
   function formatSec(sec) {
-    let m = Math.floor(sec / 60);
+    let h = Math.floor(sec / 3600);
+    let m = Math.floor((sec % 3600) / 60);
     let s = Math.floor(sec % 60);
+    if (h > 0) return h + ":" + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
     return m + ":" + (s < 10 ? "0" + s : s);
   }
 
@@ -722,7 +741,7 @@ Today I am going to the park."></textarea>
     let line = currentVideo.lines[idx];
     document.getElementById("subJp").textContent = line.jp;
     document.getElementById("subRomaji").textContent = toRomaji(line.jp);
-    document.getElementById("subEn").textContent = line.en || "(No English translation)";
+    document.getElementById("subEn").textContent = line.en || "";
 
     document.querySelectorAll(".t-row").forEach((el, i) => {
       el.classList.toggle("active", i === idx);
@@ -740,17 +759,9 @@ Today I am going to the park."></textarea>
     }
   }
 
-  function prevLine() {
-    jumpToLine(Math.max(0, currentIdx - 1));
-  }
-
-  function nextLine() {
-    jumpToLine(Math.min(currentVideo.lines.length - 1, currentIdx + 1));
-  }
-
-  function repeatLine() {
-    jumpToLine(currentIdx);
-  }
+  function prevLine() { jumpToLine(Math.max(0, currentIdx - 1)); }
+  function nextLine() { jumpToLine(Math.min(currentVideo.lines.length - 1, currentIdx + 1)); }
+  function repeatLine() { jumpToLine(currentIdx); }
 
   function toggleLoop() {
     loopCurrent = !loopCurrent;
@@ -763,9 +774,7 @@ Today I am going to the park."></textarea>
     speedIdx = (speedIdx + 1) % speeds.length;
     let sp = speeds[speedIdx];
     document.getElementById("speedBtn").textContent = sp.toFixed(2).replace(/\.00$/, ".0") + "x";
-    if (playerReady && player && player.setPlaybackRate) {
-      player.setPlaybackRate(sp);
-    }
+    if (playerReady && player && player.setPlaybackRate) player.setPlaybackRate(sp);
   }
 
   function toggleHide(type) {
@@ -782,7 +791,6 @@ Today I am going to the park."></textarea>
     }
   }
 
-  // Sync timer + Auto-loop support
   setInterval(() => {
     if (!playerReady || !player || typeof player.getCurrentTime !== "function") return;
     if (player.getPlayerState && player.getPlayerState() !== 1) return;
@@ -800,22 +808,17 @@ Today I am going to the park."></textarea>
     } else {
       let found = 0;
       for (let i = 0; i < lines.length; i++) {
-        if (t >= lines[i].time - 0.2) found = i;
+        if (t >= lines[i].time - 0.25) found = i;
         else break;
       }
-      if (found !== currentIdx) {
-        updateSubtitleUI(found);
-      }
+      if (found !== currentIdx) updateSubtitleUI(found);
     }
   }, 250);
 
-  // Word Segmentation & Interactive Study Tools
   function segmentJapanese(sentence) {
     if (typeof Intl !== "undefined" && Intl.Segmenter) {
       let seg = new Intl.Segmenter("ja", { granularity: "word" });
-      return Array.from(seg.segment(sentence))
-        .filter(s => s.isWordLike)
-        .map(s => s.segment);
+      return Array.from(seg.segment(sentence)).filter(s => s.isWordLike).map(s => s.segment);
     }
     return sentence.split(/[\s、。！？]+/).filter(Boolean);
   }
@@ -863,13 +866,6 @@ Today I am going to the park."></textarea>
     document.getElementById("inspRo").textContent = toRomaji(word);
     document.getElementById("inspMean").textContent = "Looking up...";
 
-    if (MINI_DICT[word]) {
-      inspectedWordObj = { jp: word, ro: MINI_DICT[word].ro, en: MINI_DICT[word].en };
-      document.getElementById("inspRo").textContent = inspectedWordObj.ro;
-      document.getElementById("inspMean").textContent = inspectedWordObj.en;
-      return;
-    }
-
     try {
       let res = await fetch("https://jotoba.de", {
         method: "POST",
@@ -881,15 +877,15 @@ Today I am going to the park."></textarea>
         let top = data.words[0];
         let reading = top.reading && top.reading.kana ? top.reading.kana : word;
         let glosses = top.senses && top.senses[0] ? top.senses[0].glosses.slice(0, 3).join(", ") : "Japanese word";
-        inspectedWordObj = { jp: word, ro: toRomaji(reading), en: glosses };
+        inspectedWordObj = { jp: word, kana: reading, ro: toRomaji(reading), en: glosses };
         document.getElementById("inspRo").textContent = inspectedWordObj.ro;
         document.getElementById("inspMean").textContent = inspectedWordObj.en;
       } else {
-        inspectedWordObj = { jp: word, ro: toRomaji(word), en: "Saved from video" };
+        inspectedWordObj = { jp: word, kana: word, ro: toRomaji(word), en: "Saved from video" };
         document.getElementById("inspMean").textContent = "No dictionary entry found (still saveable)";
       }
     } catch (e) {
-      inspectedWordObj = { jp: word, ro: toRomaji(word), en: "Saved from video" };
+      inspectedWordObj = { jp: word, kana: word, ro: toRomaji(word), en: "Saved from video" };
       document.getElementById("inspMean").textContent = "Offline mode";
     }
   }
@@ -905,7 +901,6 @@ Today I am going to the park."></textarea>
     document.getElementById("inspMean").textContent = "✓ Saved to Words tab!";
   }
 
-  // Sentence Puzzle
   function initPuzzle() {
     let jp = currentVideo.lines[currentIdx].jp;
     let words = segmentJapanese(jp);
@@ -925,17 +920,12 @@ Today I am going to the park."></textarea>
         if (btn.parentElement === bank) slot.appendChild(btn);
         else bank.appendChild(btn);
         let built = Array.from(slot.children).map(c => c.textContent).join("");
-        if (built === words.join("")) {
-          status.textContent = "🎉 Correct! Sentence rebuilt!";
-        } else {
-          status.textContent = "";
-        }
+        status.textContent = built === words.join("") ? "🎉 Correct! Sentence rebuilt!" : "";
       };
       bank.appendChild(btn);
     });
   }
 
-  // Blank Listening Test
   function initBlankTest() {
     let jp = currentVideo.lines[currentIdx].jp;
     let words = segmentJapanese(jp);
@@ -975,7 +965,6 @@ Today I am going to the park."></textarea>
     });
   }
 
-  // Audio Pronunciation
   function speakText(text) {
     if (!("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
@@ -984,14 +973,9 @@ Today I am going to the park."></textarea>
     u.rate = 0.9;
     window.speechSynthesis.speak(u);
   }
-  function speakLine() {
-    if (currentVideo && currentVideo.lines[currentIdx]) speakText(currentVideo.lines[currentIdx].jp);
-  }
-  function speakWord() {
-    if (inspectedWordObj) speakText(inspectedWordObj.jp);
-  }
+  function speakLine() { if (currentVideo && currentVideo.lines[currentIdx]) speakText(currentVideo.lines[currentIdx].jp); }
+  function speakWord() { if (inspectedWordObj) speakText(inspectedWordObj.jp); }
 
-  // Library Rendering
   function filterLib(lvl, btn) {
     libFilter = lvl;
     document.querySelectorAll("#libraryView .btn").forEach(b => b.classList.remove("on"));
@@ -1043,7 +1027,6 @@ Today I am going to the park."></textarea>
     if (tab === "library") renderLibrary();
   }
 
-  // Init
   loadVideos();
   selectVideo(videos[0].id);
   loadYouTubeAPI();
