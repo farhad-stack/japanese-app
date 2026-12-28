@@ -7,7 +7,7 @@
     button { background: #1e293b; color: white; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; margin: 3px; }
     button:hover { background: #334155; }
     button.primary { background: #0284c7; border-color: #38bdf8; font-weight: bold; }
-    input, textarea { width: 94%; padding: 8px; margin-bottom: 8px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; font-family: inherit; }
+    input, textarea, select { width: 94%; padding: 8px; margin-bottom: 8px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; font-family: inherit; }
     .word { display: inline-block; padding: 2px 5px; border-radius: 6px; cursor: pointer; }
     .word:hover { background: #0284c7; }
     .blurred { filter: blur(7px); user-select: none; }
@@ -15,84 +15,179 @@
     .video-box iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .line-item { text-align: left; padding: 8px 12px; border-bottom: 1px solid #1e293b; cursor: pointer; font-size: 14px; }
     .line-item.active { background: #1e293b; border-left: 4px solid #38bdf8; }
+    .lib-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: #0284c7; font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: bold; }
   </style>
 </head>
 <body>
 
-  <h2 style="color:#38bdf8; margin-bottom:8px;">My Japanese Listening App</h2>
-  <button onclick="toggleSetup()">+ Load Video & Subtitles</button>
-
-  <!-- Collapsible Paste Panel -->
-  <div id="setupBox" style="display:none; background:#1e293b; padding:14px; border-radius:12px; margin-top:10px;">
-    <input id="urlInput" type="text" placeholder="Paste YouTube link here..." />
-    <textarea id="jpInput" rows="3" placeholder="Paste Japanese lines (one sentence per line)..."></textarea>
-    <textarea id="enInput" rows="3" placeholder="Paste English lines (matching order)..."></textarea>
-    <button class="primary" onclick="loadCustom()">Load into Player</button>
+  <!-- Top Navigation -->
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <h2 style="color:#38bdf8; margin:0; font-size:20px;">My Japanese App</h2>
+    <div>
+      <button id="navWatch" class="primary" onclick="showTab('watch')">Watch</button>
+      <button id="navLib" onclick="showTab('lib')">Library</button>
+    </div>
   </div>
 
-  <!-- YouTube API Video Player -->
-  <div class="video-box">
-    <div id="ytPlayer"></div>
+  <!-- TAB 1: WATCH SCREEN -->
+  <div id="watchTab">
+    <button onclick="toggleSetup()">+ Paste YouTube Video & Transcript</button>
+
+    <div id="setupBox" style="display:none; background:#1e293b; padding:14px; border-radius:12px; margin-top:10px;">
+      <input id="titleInput" type="text" placeholder="Lesson Title (e.g. In the Park)..." />
+      <select id="levelInput">
+        <option value="N5 Beginner">Level: N5 Beginner</option>
+        <option value="N4 Elementary">Level: N4 Elementary</option>
+        <option value="N3 Intermediate">Level: N3 Intermediate</option>
+      </select>
+      <input id="urlInput" type="text" placeholder="YouTube URL or 11-letter ID (e.g. rjmKQ-fjnyQ)" />
+      <textarea id="rawInput" rows="5" placeholder="Paste directly from YouTube 'Show transcript' (timestamps + Japanese + English)..."></textarea>
+      <button class="primary" onclick="loadCustom()">Save to Library & Watch</button>
+    </div>
+
+    <div class="video-box">
+      <div id="ytPlayer"></div>
+    </div>
+
+    <div>
+      <button onclick="prevLine()">◀ Prev</button>
+      <button class="primary" onclick="repeatLine()">↻ Repeat Line</button>
+      <button onclick="nextLine()">Next ▶</button>
+      <button id="speedBtn" onclick="cycleSpeed()">Speed: 1.0x</button>
+      <button onclick="document.getElementById('jpText').classList.toggle('blurred')">Hide/Show JP</button>
+      <button onclick="document.getElementById('enText').classList.toggle('blurred')">Hide/Show EN</button>
+    </div>
+
+    <div id="dictBox" style="display:none; background:#1e293b; border:1px solid #38bdf8; border-radius:10px; padding:10px; margin-top:12px;">
+      <strong id="dictWord" style="font-size:18px; color:#38bdf8;"></strong>
+      <span id="dictRead" style="color:#94a3b8; margin-left:6px;"></span>
+      <p id="dictDef" style="margin:4px 0 0 0; font-size:14px;"></p>
+    </div>
+
+    <div style="background:#1e293b; border-radius:12px; padding:16px; margin-top:12px;">
+      <p id="jpText" style="font-size:24px; margin:0 0 6px 0;"></p>
+      <p id="enText" style="color:#94a3b8; font-size:16px; margin:0;"></p>
+    </div>
+
+    <div id="lineList" style="max-height:220px; overflow-y:auto; margin-top:12px; border:1px solid #1e293b; border-radius:10px;"></div>
   </div>
 
-  <!-- Listening & Speed Controls -->
-  <div>
-    <button onclick="prevLine()">◀ Prev</button>
-    <button class="primary" onclick="repeatLine()">↻ Repeat Line</button>
-    <button onclick="nextLine()">Next ▶</button>
-    <button id="speedBtn" onclick="cycleSpeed()">Speed: 1.0x</button>
-    <button onclick="document.getElementById('jpText').classList.toggle('blurred')">Hide/Show JP</button>
-    <button onclick="document.getElementById('enText').classList.toggle('blurred')">Hide/Show EN</button>
+  <!-- TAB 2: VIDEO LIBRARY BY LEVEL -->
+  <div id="libTab" style="display:none; text-align:left;">
+    <div style="margin-bottom:12px; text-align:center;">
+      <button class="primary" onclick="filterLib('ALL')">All Levels</button>
+      <button onclick="filterLib('N5 Beginner')">N5 Beginner</button>
+      <button onclick="filterLib('N4 Elementary')">N4 Elementary</button>
+      <button onclick="filterLib('N3 Intermediate')">N3 Intermediate</button>
+    </div>
+    <div id="libList"></div>
   </div>
-
-  <!-- Instant Dictionary Box -->
-  <div id="dictBox" style="display:none; background:#1e293b; border:1px solid #38bdf8; border-radius:10px; padding:10px; margin-top:12px;">
-    <strong id="dictWord" style="font-size:18px; color:#38bdf8;"></strong>
-    <span id="dictRead" style="color:#94a3b8; margin-left:6px;"></span>
-    <p id="dictDef" style="margin:4px 0 0 0; font-size:14px;"></p>
-  </div>
-
-  <!-- Active Subtitle Card -->
-  <div style="background:#1e293b; border-radius:12px; padding:16px; margin-top:12px;">
-    <p id="jpText" style="font-size:24px; margin:0 0 6px 0;"></p>
-    <p id="enText" style="color:#94a3b8; font-size:16px; margin:0;"></p>
-  </div>
-
-  <!-- All Lines List -->
-  <div id="lineList" style="max-height:200px; overflow-y:auto; margin-top:12px; border:1px solid #1e293b; border-radius:10px;"></div>
 
   <script>
-    let lines = [
-      { start: 0, jp: "こんにちは、元気ですか。", en: "Hello, how are you?" },
-      { start: 4, jp: "毎日、日本語を勉強します。", en: "Every day, I study Japanese." },
-      { start: 8, jp: "リスニングは楽しいです。", en: "Listening is fun." }
+    const defaultLessons = [
+      {
+        title: "Japanese in the Park (Beginner)",
+        level: "N5 Beginner",
+        videoId: "rjmKQ-fjnyQ",
+        lines: [
+          { start: 15, jp: "それじゃ、レッツゴー！", en: "Okay, let's go!" },
+          { start: 19, jp: "これは何ですか？", en: "What is this?" },
+          { start: 24, jp: "これは花です。", en: "This is a flower." },
+          { start: 30, jp: "これは黄色の花です。", en: "This is a yellow flower." },
+          { start: 39, jp: "葉っぱは緑色です。", en: "The leaves are green." },
+          { start: 47, jp: "これはタンポポです。", en: "This is a dandelion." }
+        ]
+      }
     ];
+
+    let savedLessons = JSON.parse(localStorage.getItem("jp_custom_lessons") || "[]");
+    let allLessons = [...defaultLessons, ...savedLessons];
+    let lines = allLessons[0].lines;
     let idx = 0;
     let player;
     const speeds = [1.0, 0.85, 0.75, 0.6];
     let speedIdx = 0;
 
-    // Load YouTube IFrame API safely
     const tag = document.createElement("script");
     tag.src = "https://" + "www." + "youtube" + ".com/iframe_api";
     document.head.appendChild(tag);
 
     function onYouTubeIframeAPIReady() {
-      player = new YT.Player("ytPlayer", {
-        videoId: "aqz-KE-bpKQ",
-        playerVars: { rel: 0 }
+      player = new YT.Player("ytPlayer", { videoId: allLessons[0].videoId, playerVars: { rel: 0 } });
+    }
+
+    function showTab(tab) {
+      document.getElementById("watchTab").style.display = tab === "watch" ? "block" : "none";
+      document.getElementById("libTab").style.display = tab === "lib" ? "block" : "none";
+      document.getElementById("navWatch").className = tab === "watch" ? "primary" : "";
+      document.getElementById("navLib").className = tab === "lib" ? "primary" : "";
+      if (tab === "lib") filterLib("ALL");
+    }
+
+    function filterLib(level) {
+      const container = document.getElementById("libList");
+      container.innerHTML = "";
+      const filtered = level === "ALL" ? allLessons : allLessons.filter(l => l.level === level);
+      filtered.forEach((lesson) => {
+        const div = document.createElement("div");
+        div.className = "lib-card";
+        div.innerHTML = `<div><span class="badge">${lesson.level}</span><div style="font-weight:bold; margin-top:6px;">${lesson.title}</div><div style="font-size:12px; color:#94a3b8;">${lesson.lines.length} sentences</div></div>`;
+        const btn = document.createElement("button");
+        btn.className = "primary";
+        btn.textContent = "Study ▶";
+        btn.onclick = () => openLesson(lesson);
+        div.appendChild(btn);
+        container.appendChild(div);
       });
     }
 
+    function openLesson(lesson) {
+      lines = lesson.lines;
+      if (player && player.loadVideoById) player.loadVideoById(lesson.videoId);
+      renderLine(0);
+      showTab("watch");
+    }
+
+    // Smart YouTube Transcript Parser (handles "0:19 これは何ですか？ What is this?")
+    function parseTranscript(raw) {
+      const result = [];
+      const chunks = raw.trim().split(/\n+/);
+      let currentTime = 0;
+
+      for (let line of chunks) {
+        line = line.trim();
+        if (!line) continue;
+        const timeMatch = line.match(/^(\d+):(\d{2})$/);
+        if (timeMatch) {
+          currentTime = parseInt(timeMatch[1]) * 60 + parseInt(timeMatch[2]);
+          continue;
+        }
+        const inlineTime = line.match(/^(\d+):(\d{2})\s+(.*)$/);
+        if (inlineTime) {
+          currentTime = parseInt(inlineTime[1]) * 60 + parseInt(inlineTime[2]);
+          line = inlineTime[3];
+        }
+        // Split Japanese part and English part if on same line
+        const splitMatch = line.match(/^([^\x00-\x7F]+(?:[\s\x00-\x7F]*[^\x00-\x7F]+)*[。！？!?]?)\s*(.*)$/);
+        if (splitMatch && splitMatch[1]) {
+          result.push({ start: currentTime, jp: splitMatch[1].trim(), en: (splitMatch[2] || "").trim() });
+        } else {
+          result.push({ start: currentTime, jp: line, en: "" });
+        }
+        currentTime += 4;
+      }
+      return result;
+    }
+
     const fastDict = {
-      "こんにちは": { r: "こんにちは", d: "hello, good afternoon" },
-      "元気": { r: "げんき", d: "lively, energetic, healthy, well" },
-      "です": { r: "です", d: "to be (polite ending)" },
-      "か": { r: "か", d: "question marker" },
-      "毎日": { r: "まいにち", d: "every day" },
-      "日本語": { r: "にほんご", d: "Japanese language" },
-      "勉強": { r: "べんきょう", d: "study" },
-      "楽しい": { r: "たのしい", d: "fun, enjoyable" }
+      "これ": { r: "これ", d: "this" },
+      "何": { r: "なに / なん", d: "what" },
+      "花": { r: "はな", d: "flower" },
+      "黄色": { r: "きいろ", d: "yellow" },
+      "葉っぱ": { r: "はっぱ", d: "leaf, leaves" },
+      "緑色": { r: "みどりいろ", d: "green" },
+      "タンポポ": { r: "たんぽぽ", d: "dandelion" }
     };
     const cache = {};
 
@@ -124,75 +219,3 @@
       const list = document.getElementById("lineList");
       list.innerHTML = "";
       lines.forEach((l, i) => {
-        const div = document.createElement("div");
-        div.className = "line-item" + (i === idx ? " active" : "");
-        div.innerHTML = `<div>${l.jp}</div><div style="color:#94a3b8;font-size:12px;">${l.en}</div>`;
-        div.onclick = () => { renderLine(i); if (player && player.seekTo) player.seekTo(l.start, true); };
-        list.appendChild(div);
-      });
-    }
-
-    function prevLine() { if (idx > 0) { renderLine(idx - 1); if (player && player.seekTo) player.seekTo(lines[idx].start, true); } }
-    function nextLine() { if (idx < lines.length - 1) { renderLine(idx + 1); if (player && player.seekTo) player.seekTo(lines[idx].start, true); } }
-    function repeatLine() { if (player && player.seekTo) { player.seekTo(lines[idx].start, true); player.playVideo(); } }
-
-    function cycleSpeed() {
-      speedIdx = (speedIdx + 1) % speeds.length;
-      const rate = speeds[speedIdx];
-      document.getElementById("speedBtn").textContent = "Speed: " + rate + "x";
-      if (player && player.setPlaybackRate) player.setPlaybackRate(rate);
-    }
-
-    async function lookUp(word) {
-      const dictBox = document.getElementById("dictBox");
-      const wEl = document.getElementById("dictWord");
-      const rEl = document.getElementById("dictRead");
-      const dEl = document.getElementById("dictDef");
-      dictBox.style.display = "block";
-      wEl.textContent = word;
-
-      const hit = fastDict[word] || cache[word];
-      if (hit) { rEl.textContent = hit.r ? "(" + hit.r + ")" : ""; dEl.textContent = hit.d; return; }
-
-      rEl.textContent = "Looking up..."; dEl.textContent = "";
-      try {
-        const api = "https://" + "jotoba" + ".de/api/search/words";
-        const res = await fetch(api, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query: word, language: "English", no_english: false })
-        });
-        const data = await res.json();
-        if (data.words && data.words.length > 0) {
-          const item = data.words[0];
-          const reading = item.reading ? item.reading.kana : "";
-          const defs = item.senses[0].glosses.slice(0, 3).join(", ");
-          cache[word] = { r: reading, d: defs };
-          rEl.textContent = reading ? "(" + reading + ")" : "";
-          dEl.textContent = defs;
-        } else { rEl.textContent = ""; dEl.textContent = "Meaning not found."; }
-      } catch (e) { rEl.textContent = ""; dEl.textContent = "Dictionary offline."; }
-    }
-
-    function loadCustom() {
-      const url = document.getElementById("urlInput").value.trim();
-      const jpRaw = document.getElementById("jpInput").value.trim();
-      const enRaw = document.getElementById("enInput").value.trim();
-
-      if (url && player && player.loadVideoById) {
-        const match = url.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);
-        player.loadVideoById(match ? match[1] : url);
-      }
-      if (jpRaw) {
-        const jpArr = jpRaw.split("\n").map(s => s.trim()).filter(Boolean);
-        const enArr = enRaw.split("\n").map(s => s.trim());
-        lines = jpArr.map((jp, i) => ({ start: i * 4, jp, en: enArr[i] || "" }));
-        renderLine(0);
-      }
-      toggleSetup();
-    }
-
-    renderLine(0);
-  </script>
-</body>
-</html>
