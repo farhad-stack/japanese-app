@@ -5,10 +5,26 @@ if (nav && !document.getElementById("fjp-refresh-btn")) {
   nav.prepend(rb);
 }
 const st = document.createElement("style");
-st.textContent = `.sub-jp,.sub-romaji,#fjp-en-sub,.t-jp,.t-en{display:block!important;visibility:visible!important;opacity:1!important}.sub-jp,.t-jp{color:#fff!important}#fjp-en-sub,.t-en{color:#cbd5e1!important;font-size:0.98rem!important;margin-top:3px!important}.hide-en #fjp-en-sub{display:none!important}body.struct-open .video-wrapper,body.struct-open .player-box,body.struct-open iframe{max-height:33vh!important}body.struct-open .subtitle-card,body.struct-open .sub-box{padding:8px 12px!important}body.struct-open .sub-jp{font-size:1.25rem!important}#drawer-struct{padding:8px 10px!important;margin-top:6px!important}#drawer-struct .drawer-top{margin-bottom:6px!important;font-size:0.8rem!important}#struct-body{display:flex!important;flex-wrap:wrap!important;gap:6px!important;max-height:24vh;overflow-y:auto}.s-card{background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:4px 8px;min-width:74px;line-height:1.2}.s-jp{font-weight:700;font-size:0.92rem;color:#fff}.s-rom{font-size:0.72rem;color:var(--accent)}.s-en{font-size:0.74rem;color:#e2e8f0}.s-role{font-size:0.65rem;color:#38bdf8}`;
+st.textContent = `
+  .sub-jp,.sub-romaji,#fjp-en-sub,.t-jp,.t-en{display:block!important;visibility:visible!important;opacity:1!important}
+  .sub-jp,.t-jp{color:#fff!important}
+  #fjp-en-sub,.t-en{color:#cbd5e1!important;font-size:0.98rem!important;margin-top:3px!important}
+  .hide-en #fjp-en-sub{display:none!important}
+  .video-wrapper,.player-box{aspect-ratio:16/9!important;height:auto!important;max-height:none!important;width:100%!important}
+  .video-wrapper iframe,.player-box iframe{width:100%!important;height:100%!important}
+  #drawer-struct{display:none;background:var(--surface, #161b26);border:1px solid var(--border, #263042);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+  #drawer-struct.open{display:block!important}
+  #drawer-struct .drawer-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:0.8rem;font-weight:700;color:#38bdf8}
+  #struct-body{display:flex!important;flex-wrap:wrap!important;gap:6px!important;max-height:34vh;overflow-y:auto}
+  .s-card{background:var(--surface-2, #1e2636);border:1px solid var(--border, #263042);border-radius:7px;padding:5px 8px;min-width:78px;line-height:1.2}
+  .s-jp{font-weight:700;font-size:0.92rem;color:#fff}
+  .s-rom{font-size:0.72rem;color:var(--accent, #38bdf8)}
+  .s-en{font-size:0.74rem;color:#e2e8f0}
+  .s-role{font-size:0.65rem;color:#38bdf8}
+`;
 document.head.appendChild(st);
 const ROLES = { "は":"topic","が":"subject","を":"object","に":"to/at/in","で":"at/by/with","の":"'s (of)","と":"and/with","へ":"toward","から":"from","まで":"until","も":"also","か":"question","ね":"right?","よ":"emphasis","ます":"polite","ました":"past polite","ません":"negative","です":"is/am/are","でした":"was/were","て":"te-form","た":"past","ない":"not" };
-const cache = JSON.parse(localStorage.getItem("fjp_tr_v11") || "{}");
+const cache = JSON.parse(localStorage.getItem("fjp_tr_v12") || "{}");
 const G_URL = "https://" + "translate." + "googleapis.com" + "/translate_a/single?client=gtx&sl=ja&tl=en&dt=t&dt=rm&q=";
 const M_URL = "https://" + "api.mymemory." + "translated.net/get?langpair=ja|en&q=";
 const J_URL = "https://" + "jotoba." + "de/api/search/words";
@@ -28,7 +44,7 @@ async function lookupWord(w) {
   if (cache["w_" + w]) return cache["w_" + w];
   const jRes = await fetch(J_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: w, language: "English", no_english: false }) }).then(r => r.json()).catch(() => null);
   const top = jRes?.words?.[0], kana = top?.reading?.kana || "", en = top?.senses?.[0]?.glosses?.slice(0, 2).join(", ") || ROLES[w] || "", rom = kana ? kanaToRom(kana) : kanaToRom(w), out = { rom, en };
-  if (kana || en) { cache["w_" + w] = out; localStorage.setItem("fjp_tr_v11", JSON.stringify(cache)); }
+  if (kana || en) { cache["w_" + w] = out; localStorage.setItem("fjp_tr_v12", JSON.stringify(cache)); }
   return out;
 }
 async function analyzeJA(txt) {
@@ -43,7 +59,7 @@ async function analyzeJA(txt) {
   if (!en) { const mRes = await fetch(M_URL + encodeURIComponent(txt)).then(r => r.json()).catch(() => null); en = mRes?.responseData?.translatedText || ""; }
   if (!en) en = wordData.map(d => d.en).filter(Boolean).join(" • ");
   const out = { en, rom };
-  if (en || rom) { cache[txt] = out; localStorage.setItem("fjp_tr_v11", JSON.stringify(cache)); }
+  if (en || rom) { cache[txt] = out; localStorage.setItem("fjp_tr_v12", JSON.stringify(cache)); }
   return out;
 }
 document.getElementById("breakdown-chips")?.addEventListener("click", async e => {
@@ -65,11 +81,11 @@ async function renderStructure(force = false) {
   const cards = await Promise.all(words.map(async w => { const { en, rom } = await lookupWord(w), role = ROLES[w] ? `<div class="s-role">${ROLES[w]}</div>` : ""; return `<div class="s-card"><div class="s-jp">${w}</div><div class="s-rom">${rom}</div><div class="s-en">${en || "—"}</div>${role}</div>`; }));
   if (document.getElementById("sub-jp")?.textContent?.trim() === jp) body.innerHTML = cards.join("");
 }
-const dock = document.querySelector(".control-dock .dock-group:last-child"), blankDrawer = document.getElementById("drawer-blank");
-if (dock && blankDrawer && !document.getElementById("btn-struct")) {
-  const sb = document.createElement("button"); sb.id = "btn-struct"; sb.className = "icon-btn"; sb.textContent = "📐 Structure"; dock.appendChild(sb);
-  const sd = document.createElement("div"); sd.id = "drawer-struct"; sd.className = "study-drawer"; sd.innerHTML = `<div class="drawer-top"><span>📐 Live Word-by-Word Structure</span></div><div id="struct-body"></div>`; blankDrawer.after(sd);
-  sb.onclick = () => { const open = !sd.classList.contains("open"); document.querySelectorAll(".study-drawer").forEach(d => d.classList.remove("open")); document.querySelectorAll(".control-dock .icon-btn").forEach(b => b.classList.remove("on")); document.body.classList.toggle("struct-open", open); if (open) { sd.classList.add("open"); sb.classList.add("on"); renderStructure(true); } };
+const dock = document.querySelector(".control-dock .dock-group:last-child"), sideCol = document.querySelector(".t-card")?.parentElement || document.getElementById("drawer-blank")?.parentElement;
+if (dock && sideCol && !document.getElementById("btn-struct")) {
+  const sb = document.createElement("button"); sb.id = "btn-struct"; sb.className = "icon-btn on"; sb.textContent = "📐 Structure"; dock.appendChild(sb);
+  const sd = document.createElement("div"); sd.id = "drawer-struct"; sd.className = "open"; sd.innerHTML = `<div class="drawer-top"><span>📐 Live Word-by-Word Structure</span></div><div id="struct-body"></div>`; sideCol.prepend(sd);
+  sb.onclick = () => { const open = !sd.classList.contains("open"); sd.classList.toggle("open", open); sb.classList.toggle("on", open); if (open) renderStructure(true); };
 }
 let lastLineJP = "";
 async function syncLoop() {
