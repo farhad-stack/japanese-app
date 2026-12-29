@@ -110,59 +110,151 @@ const BANK = [
     lines: [{ spk: "F", jp: "お国はどちらですか。", rom: "O-kuni wa dochira desu ka.", en: "Which country are you from?", bn: "আপনার দেশ কোথায়?" }],
     opts: ["インドです。(India.)", "学生です。(I am a student.)", "東京に住んでいます。(I live in Tokyo.)"], ans: 0 }
 ];
-  const TIMES = [{jp:"三時",rom:"san-ji",en:"3:00"},{jp:"四時半",rom:"yo-ji han",en:"4:30"},{jp:"六時",rom:"roku-ji",en:"6:00"},{jp:"七時半",rom:"shichi-ji han",en:"7:30"},{jp:"八時",rom:"hachi-ji",en:"8:00"},{jp:"九時半",rom:"ku-ji han",en:"9:30"},{jp:"十時十五分",rom:"juu-ji juu-go-fun",en:"10:15"},{jp:"十一時",rom:"juu-ichi-ji",en:"11:00"}];
-const PRICES = [{jp:"三百円",rom:"san-byaku en",en:"300 yen"},{jp:"五百円",rom:"go-hyaku en",en:"500 yen"},{jp:"八百円",rom:"happyaku en",en:"800 yen"},{jp:"千円",rom:"sen en",en:"1,000 yen"},{jp:"千二百円",rom:"sen ni-hyaku en",en:"1,200 yen"},{jp:"千五百円",rom:"sen go-hyaku en",en:"1,500 yen"},{jp:"二千円",rom:"ni-sen en",en:"2,000 yen"}];
-const DAYS = [{jp:"月曜日",rom:"getsuyoubi",en:"Monday"},{jp:"火曜日",rom:"kayoubi",en:"Tuesday"},{jp:"水曜日",rom:"suiyoubi",en:"Wednesday"},{jp:"木曜日",rom:"mokuyoubi",en:"Thursday"},{jp:"金曜日",rom:"kinyoubi",en:"Friday"},{jp:"土曜日",rom:"doyoubi",en:"Saturday"},{jp:"日曜日",rom:"nichiyoubi",en:"Sunday"}];
-const PLACES = [{jp:"三階",rom:"san-gai",en:"3rd floor"},{jp:"四階",rom:"yon-kai",en:"4th floor"},{jp:"五階",rom:"go-kai",en:"5th floor"},{jp:"地下一階",rom:"chika ikkai",en:"Basement 1st floor"},{jp:"二階",rom:"ni-kai",en:"2nd floor"}];
-const ITEMS = [{jp:"黒いカバン",rom:"kuroi kaban",en:"black bag"},{jp:"白いシャツ",rom:"shiroi shatsu",en:"white shirt"},{jp:"日本語の辞書",rom:"Nihongo no jisho",en:"Japanese dictionary"},{jp:"青い傘",rom:"aoi kasa",en:"blue umbrella"},{jp:"新しい時計",rom:"atarashii tokei",en:"new watch"}];
+const TIMES = [
+  {jp:"六時",rom:"roku-ji",en:"6:00"},{jp:"六時半",rom:"roku-ji han",en:"6:30"},
+  {jp:"七時",rom:"shichi-ji",en:"7:00"},{jp:"七時十五分",rom:"shichi-ji juu-go-fun",en:"7:15"},
+  {jp:"八時",rom:"hachi-ji",en:"8:00"},{jp:"八時半",rom:"hachi-ji han",en:"8:30"},
+  {jp:"九時",rom:"ku-ji",en:"9:00"},{jp:"十時",rom:"juu-ji",en:"10:00"},
+  {jp:"十一時半",rom:"juu-ichi-ji han",en:"11:30"},{jp:"一時",rom:"ichi-ji",en:"1:00"},
+  {jp:"二時二十分",rom:"ni-ji ni-juppun",en:"2:20"},{jp:"三時半",rom:"san-ji han",en:"3:30"},
+  {jp:"四時",rom:"yo-ji",en:"4:00"},{jp:"五時四十五分",rom:"go-ji yon-juu-go-fun",en:"5:45"}
+];
+const PRICES = [
+  {jp:"百二十円",rom:"hyaku ni-juu en",en:"120 yen"},{jp:"二百五十円",rom:"ni-hyaku go-juu en",en:"250 yen"},
+  {jp:"三百円",rom:"san-byaku en",en:"300 yen"},{jp:"四百八十円",rom:"yon-hyaku hachi-juu en",en:"480 yen"},
+  {jp:"五百円",rom:"go-hyaku en",en:"500 yen"},{jp:"六百五十円",rom:"roppyaku go-juu en",en:"650 yen"},
+  {jp:"八百円",rom:"happyaku en",en:"800 yen"},{jp:"千円",rom:"sen en",en:"1,000 yen"},
+  {jp:"千二百円",rom:"sen ni-hyaku en",en:"1,200 yen"},{jp:"千五百円",rom:"sen go-hyaku en",en:"1,500 yen"},
+  {jp:"二千三百円",rom:"ni-sen san-byaku en",en:"2,300 yen"},{jp:"三千円",rom:"san-zen en",en:"3,000 yen"}
+];
+const ITEMS = [
+  {jp:"黒いカバン",rom:"kuroi kaban",en:"black bag",bn:"কালো ব্যাগ"},
+  {jp:"白いシャツ",rom:"shiroi shatsu",en:"white shirt",bn:"সাদা শার্ট"},
+  {jp:"日本語の辞書",rom:"Nihongo no jisho",en:"Japanese dictionary",bn:"জাপানি অভিধান"},
+  {jp:"青い傘",rom:"aoi kasa",en:"blue umbrella",bn:"নীল ছাতা"},
+  {jp:"新しい時計",rom:"atarashii tokei",en:"new watch",bn:"নতুন ঘড়ি"},
+  {jp:"赤い靴",rom:"akai kutsu",en:"red shoes",bn:"লাল জুতো"},
+  {jp:"小さいカメラ",rom:"chiisai kamera",en:"small camera",bn:"ছোট ক্যামেরা"},
+  {jp:"緑のノート",rom:"midori no nooto",en:"green notebook",bn:"সবুজ খাতা"}
+];
+const PLACES = [
+  {jp:"図書館",rom:"toshokan",en:"library",bn:"লাইব্রেরি"},
+  {jp:"郵便局",rom:"yuubinkyoku",en:"post office",bn:"পোস্ট অফিস"},
+  {jp:"銀行",rom:"ginkou",en:"bank",bn:"ব্যাংক"},
+  {jp:"病院",rom:"byouin",en:"hospital",bn:"হাসপাতাল"},
+  {jp:"スーパー",rom:"suupaa",en:"supermarket",bn:"সুপারমার্কেট"},
+  {jp:"デパート",rom:"depaato",en:"department store",bn:"ডিপার্টমেন্ট স্টোর"},
+  {jp:"映画館",rom:"eigakan",en:"movie theater",bn:"সিনেমা হল"},
+  {jp:"美術館",rom:"bijutsukan",en:"art museum",bn:"আর্ট মিউজিয়াম"}
+];
+const TRANS = [
+  {jp:"電車",rom:"densha",en:"train",bn:"ট্রেন"},
+  {jp:"バス",rom:"basu",en:"bus",bn:"বাস"},
+  {jp:"自転車",rom:"jitensha",en:"bicycle",bn:"সাইকেল"},
+  {jp:"地下鉄",rom:"chikatetsu",en:"subway",bn:"পাতাল রেল"},
+  {jp:"タクシー",rom:"takushii",en:"taxi",bn:"ট্যাক্সি"},
+  {jp:"歩き",rom:"aruki",en:"on foot",bn:"হেঁটে"}
+];
+const FOODS = [
+  {jp:"カレーライス",rom:"kareeraisu",en:"curry rice",bn:"কারি রাইস"},
+  {jp:"ラーメン",rom:"raamen",en:"ramen",bn:"রামেন"},
+  {jp:"サンドイッチ",rom:"sandoicchi",en:"sandwich",bn:"স্যান্ডউইচ"},
+  {jp:"お寿司",rom:"o-sushi",en:"sushi",bn:"সুশি"},
+  {jp:"てんぷら",rom:"tenpura",en:"tempura",bn:"টেম্পুরা"},
+  {jp:"うどん",rom:"udon",en:"udon noodles",bn:"উদোন নুডলস"}
+];
+const DAYS = [
+  {jp:"月曜日",rom:"getsuyoubi",en:"Monday",bn:"সোমবার"},
+  {jp:"火曜日",rom:"kayoubi",en:"Tuesday",bn:"মঙ্গলবার"},
+  {jp:"水曜日",rom:"suiyoubi",en:"Wednesday",bn:"বুধবার"},
+  {jp:"木曜日",rom:"mokuyoubi",en:"Thursday",bn:"বৃহস্পতিবার"},
+  {jp:"金曜日",rom:"kinyoubi",en:"Friday",bn:"শুক্রবার"},
+  {jp:"土曜日",rom:"doyoubi",en:"Saturday",bn:"শনিবার"},
+  {jp:"日曜日",rom:"nichiyoubi",en:"Sunday",bn:"রবিবার"}
+];
+const FLOORS = [
+  {jp:"地下一階",rom:"chika ikkai",en:"B1 floor"},{jp:"一階",rom:"ikkai",en:"1st floor"},
+  {jp:"二階",rom:"ni-kai",en:"2nd floor"},{jp:"三階",rom:"san-gai",en:"3rd floor"},
+  {jp:"四階",rom:"yon-kai",en:"4th floor"},{jp:"五階",rom:"go-kai",en:"5th floor"}
+];
+  const shuf = a => [...a].sort(() => Math.random() - 0.5);
+const pick4 = a => shuf(a).slice(0, 4);
 
 function makeDynamic() {
-  const r = Math.floor(Math.random() * 4);
+  const r = Math.floor(Math.random() * 8);
   if (r === 0) {
-    const pick = [...TIMES].sort(() => Math.random() - 0.5).slice(0, 4), t = pick[0];
-    return { type: "Dynamic", q: "明日のテストは何時からですか。(What time does tomorrow's test start?)",
+    const p = pick4(TIMES), t = p[0], pl = shuf(PLACES)[0];
+    return { type: "Dynamic", q: `${pl.jp}は何時からですか。(What time does the ${pl.en} open?)`,
       lines: [
-        { spk: "F", jp: "先生、明日の日本語のテストは何時からですか。", rom: "Sensei, ashita no Nihongo no tesuto wa nan-ji kara desu ka.", en: "Teacher, what time does tomorrow's test start?", bn: "স্যার, আগামীকালের পরীক্ষা কয়টা থেকে?" },
-        { spk: "M", jp: `明日は${t.jp}からです。遅れないでくださいね。`, rom: `Ashita wa ${t.rom} kara desu. Okurenaide kudasai ne.`, en: `Tomorrow it starts at ${t.en}. Please don't be late.`, bn: `আগামীকাল ${t.en} থেকে শুরু। দেরি করবেন না।` }
+        { spk: "F", jp: `すみません、${pl.jp}は何時からですか。`, rom: `Sumimasen, ${pl.rom} wa nan-ji kara desu ka.`, en: `Excuse me, what time does the ${pl.en} open?`, bn: `মাফ করবেন, ${pl.bn} কয়টা থেকে খোলে?` },
+        { spk: "M", jp: `${t.jp}からです。`, rom: `${t.rom} kara desu.`, en: `It opens from ${t.en}.`, bn: `${t.en} থেকে খোলে।` }
       ],
-      opts: pick.map(x => `${x.jp} (${x.en})`).sort(() => Math.random() - 0.5),
-      get ans() { return this.opts.findIndex(o => o.startsWith(t.jp)); }
-    };
+      opts: shuf(p.map(x => `${x.jp} (${x.en})`)), get ans() { return this.opts.findIndex(o => o.startsWith(t.jp)); } };
   }
   if (r === 1) {
-    const pick = [...PRICES].sort(() => Math.random() - 0.5).slice(0, 4), p = pick[0], it = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+    const p = pick4(PRICES), pr = p[0], it = shuf(ITEMS)[0];
     return { type: "Dynamic", q: `この${it.jp}はいくらですか。(How much is this ${it.en}?)`,
       lines: [
-        { spk: "F", jp: `すみません、この${it.jp}はいくらですか。`, rom: `Sumimasen, kono ${it.rom} wa ikura desu ka.`, en: `Excuse me, how much is this ${it.en}?`, bn: `মাফ করবেন, এই ${it.en}-এর দাম কত?` },
-        { spk: "M", jp: `それは${p.jp}です。`, rom: `Sore wa ${p.rom} desu.`, en: `That is ${p.en}.`, bn: `ওটার দাম ${p.en}।` }
+        { spk: "F", jp: `すみません、この${it.jp}はいくらですか。`, rom: `Sumimasen, kono ${it.rom} wa ikura desu ka.`, en: `Excuse me, how much is this ${it.en}?`, bn: `মাফ করবেন, এই ${it.bn}-এর দাম কত?` },
+        { spk: "M", jp: `それは${pr.jp}です。`, rom: `Sore wa ${pr.rom} desu.`, en: `That is ${pr.en}.`, bn: `ওটার দাম ${pr.en}।` }
       ],
-      opts: pick.map(x => `${x.jp} (${x.en})`).sort(() => Math.random() - 0.5),
-      get ans() { return this.opts.findIndex(o => o.startsWith(p.jp)); }
-    };
+      opts: shuf(p.map(x => `${x.jp} (${x.en})`)), get ans() { return this.opts.findIndex(o => o.startsWith(pr.jp)); } };
   }
   if (r === 2) {
-    const pick = [...DAYS].sort(() => Math.random() - 0.5).slice(0, 4), d = pick[0];
-    return { type: "Dynamic", q: "図書館の休みは何曜日ですか。(What day is the library closed?)",
+    const p = pick4(DAYS), d = p[0], pl = shuf(PLACES)[0];
+    return { type: "Dynamic", q: `${pl.jp}の休みは何曜日ですか。(What day is the ${pl.en} closed?)`,
       lines: [
-        { spk: "M", jp: "すみません、この図書館の休みは何曜日ですか。", rom: "Sumimasen, kono toshokan no yasumi wa nan-youbi desu ka.", en: "Excuse me, what day is this library closed?", bn: "মাফ করবেন, এই লাইব্রেরি কোন দিন বন্ধ থাকে?" },
-        { spk: "F", jp: `毎週${d.jp}が休みです。`, rom: `Maishuu ${d.rom} ga yasumi desu.`, en: `It is closed every ${d.en}.`, bn: `প্রতি ${d.en} বন্ধ থাকে।` }
+        { spk: "M", jp: `${pl.jp}の休みは何曜日ですか。`, rom: `${pl.rom} no yasumi wa nan-youbi desu ka.`, en: `What day is the ${pl.en} closed?`, bn: `${pl.bn} কোন দিন বন্ধ থাকে?` },
+        { spk: "F", jp: `毎週${d.jp}が休みです。`, rom: `Maishuu ${d.rom} ga yasumi desu.`, en: `It is closed every ${d.en}.`, bn: `প্রতি ${d.bn} বন্ধ থাকে।` }
       ],
-      opts: pick.map(x => `${x.jp} (${x.en})`).sort(() => Math.random() - 0.5),
-      get ans() { return this.opts.findIndex(o => o.startsWith(d.jp)); }
-    };
+      opts: shuf(p.map(x => `${x.jp} (${x.en})`)), get ans() { return this.opts.findIndex(o => o.startsWith(d.jp)); } };
   }
-  const pick = [...PLACES].sort(() => Math.random() - 0.5).slice(0, 4), pl = pick[0];
-  return { type: "Dynamic", q: "時計売り場は何階ですか。(Which floor is the watch section on?)",
+  if (r === 3) {
+    const p = pick4(FLOORS), fl = p[0], it = shuf(ITEMS)[0];
+    return { type: "Dynamic", q: `${it.jp}の売り場は何階ですか。(Which floor is the ${it.en} section?)`,
+      lines: [
+        { spk: "F", jp: `すみません、${it.jp}の売り場は何階ですか。`, rom: `Sumimasen, ${it.rom} no uriba wa nan-gai desu ka.`, en: `Excuse me, which floor is the ${it.en} section on?`, bn: `মাফ করবেন, ${it.bn}-এর বিভাগ কোন তলায়?` },
+        { spk: "M", jp: `${fl.jp}でございます。`, rom: `${fl.rom} de gozaimasu.`, en: `It is on the ${fl.en}.`, bn: `এটা ${fl.en}-এ আছে।` }
+      ],
+      opts: shuf(p.map(x => `${x.jp} (${x.en})`)), get ans() { return this.opts.findIndex(o => o.startsWith(fl.jp)); } };
+  }
+  if (r === 4) {
+    const p = pick4(TRANS), tr = p[0], pl = shuf(PLACES)[0];
+    return { type: "Dynamic", q: `二人は何で${pl.jp}へ行きますか。(How will they go to the ${pl.en}?)`,
+      lines: [
+        { spk: "F", jp: `${pl.jp}まで歩いて行きましょうか。`, rom: `${pl.rom} made aruite ikimashou ka.`, en: `Shall we walk to the ${pl.en}?`, bn: `${pl.bn} পর্যন্ত হেঁটে যাব কি?` },
+        { spk: "M", jp: `ちょっと遠いですから、${tr.jp}で行きましょう。`, rom: `Chotto tooi desu kara, ${tr.rom} de ikimashou.`, en: `It's a bit far, so let's go by ${tr.en}.`, bn: `একটু দূরে, তাই চলো ${tr.bn}-এ যাই।` }
+      ],
+      opts: shuf(p.map(x => `${x.jp} (${x.en})`)), get ans() { return this.opts.findIndex(o => o.startsWith(tr.jp)); } };
+  }
+  if (r === 5) {
+    const p = pick4(FOODS), fd = p[0], alt = p[1];
+    return { type: "Dynamic", q: `女の人は何を食べますか。(What will the woman eat?)`,
+      lines: [
+        { spk: "M", jp: `昼ご飯は何を食べますか。${alt.jp}ですか。`, rom: `Hirugohan wa nani o tabemasu ka. ${alt.rom} desu ka.`, en: `What will you eat for lunch? ${alt.en}?`, bn: `দুপুরের খাবারে কী খাবেন? ${alt.bn}?` },
+        { spk: "F", jp: `いいえ、今日は${fd.jp}を食べます。`, rom: `Iie, kyou wa ${fd.rom} o tabemasu.`, en: `No, today I'll eat ${fd.en}.`, bn: `না, আজ আমি ${fd.bn} খাব।` }
+      ],
+      opts: shuf(p.map(x => `${x.jp} (${x.en})`)), get ans() { return this.opts.findIndex(o => o.startsWith(fd.jp)); } };
+  }
+  if (r === 6) {
+    const p = pick4(TIMES), t = p[0], d = shuf(DAYS)[0];
+    return { type: "Dynamic", q: `${d.jp}の会議は何時からですか。(What time is ${d.en}'s meeting?)`,
+      lines: [
+        { spk: "M", jp: `${d.jp}の会議は何時からですか。`, rom: `${d.rom} no kaigi wa nan-ji kara desu ka.`, en: `What time does ${d.en}'s meeting start?`, bn: `${d.bn}-এর মিটিং কয়টা থেকে?` },
+        { spk: "F", jp: `${t.jp}からです。遅れないでください。`, rom: `${t.rom} kara desu. Okurenaide kudasai.`, en: `It starts at ${t.en}. Please don't be late.`, bn: `${t.en} থেকে শুরু। দেরি করবেন না।` }
+      ],
+      opts: shuf(p.map(x => `${x.jp} (${x.en})`)), get ans() { return this.opts.findIndex(o => o.startsWith(t.jp)); } };
+  }
+  const p = pick4(PLACES), pl = p[0], t = shuf(TIMES)[0];
+  return { type: "Dynamic", q: `男の人はこれからどこへ行きますか。(Where will the man go next?)`,
     lines: [
-      { spk: "F", jp: "すみません、時計の売り場は何階ですか。", rom: "Sumimasen, tokei no uriba wa nan-gai desu ka.", en: "Excuse me, which floor is the watch section on?", bn: "মাফ করবেন, ঘড়ির বিভাগ কোন তলায়?" },
-      { spk: "M", jp: `時計は${pl.jp}でございます。`, rom: `Tokei wa ${pl.rom} de gozaimasu.`, en: `Watches are on the ${pl.en}.`, bn: `ঘড়ি ${pl.en}-এ আছে।` }
+      { spk: "F", jp: `今、${t.jp}ですね。これからどこへ行きますか。`, rom: `Ima, ${t.rom} desu ne. Kore kara doko e ikimasu ka.`, en: `It's ${t.en} now. Where are you going next?`, bn: `এখন ${t.en} বাজে, তাই না? এরপর কোথায় যাবেন?` },
+      { spk: "M", jp: `ちょっと${pl.jp}へ行ってきます。`, rom: `Chotto ${pl.rom} e itte kimasu.`, en: `I'm going to the ${pl.en} for a bit.`, bn: `একটু ${pl.bn}-এ যাচ্ছি।` }
     ],
-    opts: pick.map(x => `${x.jp} (${x.en})`).sort(() => Math.random() - 0.5),
-    get ans() { return this.opts.findIndex(o => o.startsWith(pl.jp)); }
-  };
+    opts: shuf(p.map(x => `${x.jp} (${x.en})`)), get ans() { return this.opts.findIndex(o => o.startsWith(pl.jp)); } };
 }
 
-let cur = null, rate = 1.0, answered = false, total = 0, correct = 0, qNum = 0, lastQText = "";
+let cur = null, rate = 1.0, answered = false, total = 0, correct = 0, qNum = 0, seen = new Set();
 function setSpd(r) { rate = r; spd1.classList.toggle("on", r === 1.0); spd075.classList.toggle("on", r === 0.75); }
 function stopAudio() { if ("speechSynthesis" in window) speechSynthesis.cancel(); playBtn.textContent = "▶ Play Audio"; }
 function playAudio() {
@@ -181,19 +273,22 @@ function playAudio() {
 }
 function toggleScript() { scriptBox.style.display = scriptBox.style.display === "block" ? "none" : "block"; }
 function nextQ(reset) {
+  if (reset) seen.clear();
   stopAudio(); answered = false; qNum++; fbMsg.textContent = ""; scriptBox.style.display = "none";
   const m = modeSel.value;
   let cand = null;
-  for (let tries = 0; tries < 8; tries++) {
+  for (let tries = 0; tries < 25; tries++) {
     if (m === "Dynamic") cand = makeDynamic();
     else {
-      const pool = m === "ALL" ? [...BANK, makeDynamic(), makeDynamic()] : BANK.filter(x => x.type === m);
+      const pool = m === "ALL" ? [...BANK, makeDynamic(), makeDynamic(), makeDynamic()] : BANK.filter(x => x.type === m);
       cand = pool[Math.floor(Math.random() * pool.length)];
     }
-    if (cand.lines[0].jp !== lastQText) break;
+    const key = cand.lines.map(l => l.jp).join("|");
+    if (!seen.has(key)) { seen.add(key); break; }
+    if (tries === 24) seen.clear();
   }
-  cur = cand; lastQText = cur.lines[0].jp;
-  qType.textContent = cur.type === "Response" ? "Quick Response (即時応答)" : (cur.type === "Dynamic" ? "JLPT N5 Numbers / Time / Floor" : "JLPT N5 Dialogue");
+  cur = cand;
+  qType.textContent = cur.type === "Response" ? "Quick Response (即時応答)" : (cur.type === "Dynamic" ? "JLPT N5 Dynamic Scenario (500+ Mix)" : "JLPT N5 Dialogue");
   qCount.textContent = `Question ${qNum}`;
   qPrompt.textContent = cur.q;
   optList.innerHTML = cur.opts.map((o, idx) => `<button class="opt" onclick="pickAns(${idx},this)">${idx + 1}. ${o}</button>`).join("");
