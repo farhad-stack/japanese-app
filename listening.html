@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FarhadJP — JLPT N5 Listening Practice</title>
+<style>
+  body{background:#0b0f17;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:16px;line-height:1.6}
+  .wrap{max-width:820px;margin:0 auto}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #1e293b;margin-bottom:14px}
+  .brand{font-size:1.2rem;font-weight:800;color:#38bdf8;text-decoration:none}
+  .card{background:#161b26;border:1px solid #263042;border-radius:14px;padding:18px;margin-bottom:14px}
+  .meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+  .badge{background:rgba(56,189,248,0.15);color:#38bdf8;padding:3px 10px;border-radius:99px;font-size:0.78rem;font-weight:700}
+  .btn{background:#1e293b;color:#f1f5f9;border:1px solid #334155;padding:8px 14px;border-radius:10px;font-size:0.9rem;font-weight:600;cursor:pointer;margin:2px}
+  .btn.p{background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700}
+  .btn.on{background:#0369a1;border-color:#38bdf8;color:#fff}
+  .audio-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;margin-bottom:14px}
+  .q-box{font-size:1.08rem;font-weight:700;color:#fff;margin-bottom:12px}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{text-align:left;background:#0f172a;color:#e2e8f0;border:1px solid #334155;padding:11px 14px;border-radius:10px;font-size:0.98rem;cursor:pointer;transition:all .15s}
+  .opt:hover{border-color:#38bdf8}
+  .opt.ok{background:rgba(22,163,74,0.22);border-color:#22c55e;color:#fff;font-weight:700}
+  .opt.bad{background:rgba(220,38,38,0.22);border-color:#ef4444;color:#fca5a5}
+  .script-box{display:none;background:#0f172a;border:1px dashed #38bdf8;border-radius:12px;padding:14px;margin-top:14px}
+  .line{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #1e293b}
+  .line:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+  .l-jp{font-weight:700;color:#fff;font-size:1.05rem}.l-rom{color:#38bdf8;font-size:0.84rem}.l-en{color:#cbd5e1;font-size:0.88rem}.l-bn{color:#4ade80;font-size:0.88rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="brand" href="index.html">🇯🇵 FarhadJP</a><nav id="nav-placeholder"></nav></div>
+  <div class="card">
+    <div class="meta">
+      <div><span class="badge" id="qType">Task-Based (課題理解)</span> <span style="color:#94a3b8;font-size:0.85rem;margin-left:6px" id="qCount">Question 1</span></div>
+      <div style="color:#4ade80;font-weight:700;font-size:0.9rem" id="scoreTxt">Score: 0 / 0</div>
+    </div>
+    <div class="audio-bar">
+      <button class="btn p" id="playBtn" onclick="playAudio()">▶ Play Audio</button>
+      <button class="btn" onclick="stopAudio()">⏹ Stop</button>
+      <button class="btn on" id="spd1" onclick="setSpd(1.0)">1.0x Normal</button>
+      <button class="btn" id="spd075" onclick="setSpd(0.75)">🐢 0.75x Slow</button>
+      <button class="btn" onclick="toggleScript()">📜 Show / Hide Script</button>
+    </div>
+    <div class="q-box" id="qPrompt">Listen carefully, then choose the best answer:</div>
+    <div class="opts" id="optList"></div>
+    <div id="fbMsg" style="margin-top:10px;font-weight:700"></div>
+    <div class="script-box" id="scriptBox"></div>
+    <div style="margin-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <select id="modeSel" onchange="nextQ(true)" style="background:#0f172a;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 10px">
+        <option value="ALL">All JLPT N5 Types</option>
+        <option value="Task">Task-Based (Dialogues)</option>
+        <option value="Response">Quick Response (1-Line)</option>
+        <option value="Dynamic">✨ Dynamic Numbers / Time / Price</option>
+      </select>
+      <button class="btn p" onclick="nextQ(false)">Next Question ➡</button>
+    </div>
+  </div>
+</div>
+<script>
+const BANK = [
+  { type: "Task", q: "男の人はこれから何をしますか。(What will the man do next?)",
+    lines: [
+      { spk: "F", jp: "すみません、この図書館は何時までですか。", rom: "Sumimasen, kono toshokan wa nan-ji made desu ka.", en: "Excuse me, until what time is this library open?", bn: "মাফ করবেন, এই লাইব্রেরি কয়টা পর্যন্ত খোলা থাকে?" },
+      { spk: "M", jp: "五時までです。あと十分ですよ。", rom: "Go-ji made desu. Ato juppun desu yo.", en: "Until 5 o'clock. There are 10 minutes left.", bn: "৫টা পর্যন্ত। আর মাত্র ১০ মিনিট বাকি আছে।" },
+      { spk: "F", jp: "そうですか。じゃあ、急いで本を借ります。", rom: "Sou desu ka. Jaa, isoide hon o karimasu.", en: "I see. Then I will hurry and borrow a book.", bn: "তাই নাকি। তাহলে তাড়াতাড়ি বই ধার নেব।" },
+      { spk: "M", jp: "私は先に駅で待っていますね。", rom: "Watashi wa saki ni eki de matte imasu ne.", en: "I'll go ahead and wait at the station, okay?", bn: "আমি আগে স্টেশনে অপেক্ষা করছি, ঠিক আছে?" }
+    ],
+    opts: ["駅へ行きます (Go to the station)", "本を借ります (Borrow a book)", "図書館を閉めます (Close the library)", "十分勉強します (Study for 10 minutes)"], ans: 0 },
+  { type: "Task", q: "二人は何時に会いますか。(What time will the two meet?)",
+    lines: [
+      { spk: "M", jp: "明日、映画を見に行きませんか。", rom: "Ashita, eiga o mi ni ikimasen ka.", en: "Won't you go watch a movie tomorrow?", bn: "আগামীকাল সিনেমা দেখতে যাবে?" },
+      { spk: "F", jp: "いいですね。映画は何時からですか。", rom: "Ii desu ne. Eiga wa nan-ji kara desu ka.", en: "Sounds great. What time does the movie start?", bn: "ভালো তো। সিনেমা কয়টা থেকে শুরু?" },
+      { spk: "M", jp: "二時からです。一時半に駅の前で会いましょう。", rom: "Ni-ji kara desu. Ichi-ji han ni eki no mae de aimashou.", en: "From 2:00. Let's meet in front of the station at 1:30.", bn: "২টা থেকে। চলো ১:৩০-এ স্টেশনের সামনে দেখা করি।" },
+      { spk: "F", jp: "分かりました。一時半ですね。", rom: "Wakarimashita. Ichi-ji han desu ne.", en: "Understood. 1:30, right?", bn: "বুঝেছি। ১:৩০ তো?" }
+    ],
+    opts: ["一時半 (1:30)", "二時 (2:00)", "二時半 (2:30)", "一時 (1:00)"], ans: 0 },
+  { type: "Response", q: "質問を聞いて、一番いい答えを選んでください。(Pick the best reply)",
+    lines: [
+      { spk: "F", jp: "お名前は何ですか。", rom: "O-namae wa nan desu ka.", en: "What is your name?", bn: "আপনার নাম কী?" }
+    ],
+    opts: ["ファルハドです。(I am Farhad.)", "二十歳です。(I am 20 years old.)", "インドから来ました。(I came from India.)"], ans: 0 },
+  { type: "Response", q: "質問を聞いて、一番いい答えを選んでください。(Pick the best reply)",
+    lines: [
+      { spk: "M", jp: "このりんごはいくらですか。", rom: "Kono ringo wa ikura desu ka.", en: "How much is this apple?", bn: "এই আপেলটার দাম কত?" }
+    ],
+    opts: ["一つ百円です。(100 yen each.)", "とても赤いです。(It is very red.)", "三つ食べました。(I ate three.)"], ans: 0 },
+  { type: "Task", q: "女の人は何を買いますか。(What will the woman buy?)",
+    lines: [
+      { spk: "M", jp: "いらっしゃいませ。何にしますか。", rom: "Irasshaimase. Nani ni shimasu ka.", en: "Welcome. What would you like?", bn: "স্বাগতম। কী নেবেন?" },
+      { spk: "F", jp: "コーヒーとケーキをください。", rom: "Koohii to keeki o kudasai.", en: "Coffee and cake, please.", bn: "কফি আর কেক দিন।" },
+      { spk: "M", jp: "すみません、今日ケーキはありません。", rom: "Sumimasen, kyou keeki wa arimasen.", en: "Sorry, we don't have cake today.", bn: "দুঃখিত, আজ কেক নেই।" },
+      { spk: "F", jp: "じゃあ、コーヒーとサンドイッチをください。", rom: "Jaa, koohii to sandoicchi o kudasai.", en: "Then coffee and a sandwich, please.", bn: "তাহলে কফি আর স্যান্ডউইচ দিন।" }
+    ],
+    opts: ["コーヒーとサンドイッチ (Coffee & sandwich)", "コーヒーとケーキ (Coffee & cake)", "ケーキだけ (Only cake)", "お茶とパン (Tea & bread)"], ans: 0 }
+];
+const TIMES = [{jp:"三時",rom:"san-ji",en:"3:00"},{jp:"四時半",rom:"yo-ji han",en:"4:30"},{jp:"六時",rom:"roku-ji",en:"6:00"},{jp:"七時半",rom:"shichi-ji han",en:"7:30"},{jp:"八時",rom:"hachi-ji",en:"8:00"},{jp:"九時半",rom:"ku-ji han",en:"9:30"}];
+const PRICES = [{jp:"三百円",rom:"san-byaku en",en:"300 yen"},{jp:"五百円",rom:"go-hyaku en",en:"500 yen"},{jp:"八百円",rom:"happyaku en",en:"800 yen"},{jp:"千円",rom:"sen en",en:"1,000 yen"},{jp:"千二百円",rom:"sen ni-hyaku en",en:"1,200 yen"}];
+function makeDynamic() {
+  if (Math.random() < 0.5) {
+    const pick = [...TIMES].sort(() => Math.random() - 0.5).slice(0, 4);
+    const t = pick[0];
+    return { type: "Dynamic", q: "明日のテストは何時からですか。(What time does tomorrow's test start?)",
+      lines: [
+        { spk: "F", jp: "先生、明日の日本語のテストは何時からですか。", rom: "Sensei, ashita no Nihongo no tesuto wa nan-ji kara desu ka.", en: "Teacher, what time does tomorrow's Japanese test start?", bn: "স্যার, আগামীকালের জাপানি পরীক্ষা কয়টা থেকে?" },
+        { spk: "M", jp: `明日は${t.jp}からです。遅れないでくださいね。`, rom: `Ashita wa ${t.rom} kara desu. Okurenaide kudasai ne.`, en: `Tomorrow it starts at ${t.en}. Please don't be late.`, bn: `আগামীকাল ${t.en} থেকে শুরু। দেরি করবেন না কিন্তু।` }
+      ],
+      opts: pick.map(x => `${x.jp} (${x.en})`).sort(() => Math.random() - 0.5),
+      get ans() { return this.opts.findIndex(o => o.startsWith(t.jp)); }
+    };
+  }
+  const pick = [...PRICES].sort(() => Math.random() - 0.5).slice(0, 4);
+  const p = pick[0];
+  return { type: "Dynamic", q: "このかばんはいくらですか。(How much is this bag?)",
+    lines: [
+      { spk: "F", jp: "すみません、この黒いカバンはいくらですか。", rom: "Sumimasen, kono kuroi kaban wa ikura desu ka.", en: "Excuse me, how much is this black bag?", bn: "মাফ করবেন, এই কালো ব্যাগটার দাম কত?" },
+      { spk: "M", jp: `それは${p.jp}です。`, rom: `Sore wa ${p.rom} desu.`, en: `That is ${p.en}.`, bn: `ওটার দাম ${p.en}।` }
+    ],
+    opts: pick.map(x => `${x.jp} (${x.en})`).sort(() => Math.random() - 0.5),
+    get ans() { return this.opts.findIndex(o => o.startsWith(p.jp)); }
+  };
+}
+let cur = null, rate = 1.0, answered = false, total = 0, correct = 0, qNum = 0;
+function setSpd(r) { rate = r; spd1.classList.toggle("on", r === 1.0); spd075.classList.toggle("on", r === 0.75); }
+function stopAudio() { if ("speechSynthesis" in window) speechSynthesis.cancel(); playBtn.textContent = "▶ Play Audio"; }
+function playAudio() {
+  if (!("speechSynthesis" in window) || !cur) return;
+  stopAudio(); playBtn.textContent = "🔊 Playing...";
+  let i = 0;
+  function nextLine() {
+    if (i >= cur.lines.length) { playBtn.textContent = "▶ Replay Audio"; return; }
+    const l = cur.lines[i++];
+    const u = new SpeechSynthesisUtterance(l.jp);
+    u.lang = "ja-JP"; u.rate = rate; u.pitch = l.spk === "F" ? 1.18 : 0.88;
+    u.onend = () => setTimeout(nextLine, 350);
+    speechSynthesis.speak(u);
+  }
+  nextLine();
+}
+function toggleScript() { scriptBox.style.display = scriptBox.style.display === "block" ? "none" : "block"; }
+function nextQ(reset) {
+  stopAudio(); answered = false; qNum++; fbMsg.textContent = ""; scriptBox.style.display = "none";
+  const m = modeSel.value;
+  if (m === "Dynamic") cur = makeDynamic();
+  else {
+    const pool = m === "ALL" ? [...BANK, makeDynamic()] : BANK.filter(x => x.type === m);
+    cur = pool[Math.floor(Math.random() * pool.length)];
+  }
+  qType.textContent = cur.type === "Response" ? "Quick Response (即時応答)" : "JLPT N5 Listening";
+  qCount.textContent = `Question ${qNum}`;
+  qPrompt.textContent = cur.q;
+  optList.innerHTML = cur.opts.map((o, idx) => `<button class="opt" onclick="pickAns(${idx},this)">${idx + 1}. ${o}</button>`).join("");
+  scriptBox.innerHTML = cur.lines.map(l => `<div class="line"><div class="l-jp">[${l.spk === "F" ? "女" : "男"}] ${l.jp}</div><div class="l-rom">${l.rom}</div><div class="l-en">${l.en}</div><div class="l-bn">${l.bn}</div></div>`).join("");
+  playAudio();
+}
+function pickAns(idx, btn) {
+  if (answered) return; answered = true; total++;
+  const btns = optList.querySelectorAll(".opt");
+  if (idx === cur.ans) { correct++; btn.classList.add("ok"); fbMsg.style.color = "#4ade80"; fbMsg.textContent = "⭕ Correct! (正解です)"; }
+  else { btn.classList.add("bad"); btns[cur.ans]?.classList.add("ok"); fbMsg.style.color = "#f87171"; fbMsg.textContent = "❌ Not quite — check the highlighted answer & script below."; }
+  scoreTxt.textContent = `Score: ${correct} / ${total}`;
+  scriptBox.style.display = "block";
+}
+nextQ(true);
+</script>
+<script src="brand.js"></script>
+</body>
+</html>
