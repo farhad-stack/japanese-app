@@ -1,12 +1,27 @@
 (function () {
-  document.documentElement.setAttribute("translate", "no");
-  document.documentElement.classList.add("notranslate");
+  function lockNoTranslate() {
+    document.documentElement.setAttribute("translate", "no");
+    document.documentElement.classList.add("notranslate");
+    if (document.body) {
+      document.body.setAttribute("translate", "no");
+      document.body.classList.add("notranslate");
+    }
+    if (!document.querySelector('meta[name="google"][content="notranslate"]')) {
+      const m = document.createElement("meta");
+      m.name = "google";
+      m.content = "notranslate";
+      document.head.appendChild(m);
+    }
+  }
+
+  lockNoTranslate();
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 
   function applyBrand() {
+    lockNoTranslate();
     if (document.title.includes("KikuJP")) {
       document.title = document.title.replace(/KikuJP/g, "FarhadJP");
     }
@@ -28,7 +43,6 @@
       header.children[1];
     if (!navContainer || document.getElementById("fjp-burger-btn")) return;
 
-    // Inject sleek native app drawer CSS
     const style = document.createElement("style");
     style.textContent = `
       header, .navbar, .top-bar {
@@ -127,14 +141,12 @@
     `;
     document.head.appendChild(style);
 
-    // Create Hamburger Button (☰)
     const burger = document.createElement("button");
     burger.id = "fjp-burger-btn";
     burger.setAttribute("aria-label", "Open Menu");
     burger.innerHTML = "☰";
     header.appendChild(burger);
 
-    // Create Backdrop & Side Drawer
     const backdrop = document.createElement("div");
     backdrop.id = "fjp-drawer-backdrop";
     document.body.appendChild(backdrop);
@@ -159,7 +171,6 @@
     backdrop.addEventListener("click", closeMenu);
     document.getElementById("fjp-close-btn").addEventListener("click", closeMenu);
 
-    // Close drawer automatically when any tab/link inside is tapped
     navContainer.querySelectorAll("button, a").forEach(item => {
       if (item.id !== "fjp-close-btn") {
         item.addEventListener("click", closeMenu);
