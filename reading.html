@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FarhadJP — N5 Reading Practice</title>
+<style>
+  body{background:#0b0f17;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:16px;line-height:1.6}
+  .wrap{max-width:860px;margin:0 auto}
+  .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #1e293b;margin-bottom:14px}
+  .brand{font-size:1.2rem;font-weight:800;color:#38bdf8;text-decoration:none}
+  .nav-links{display:flex;flex-wrap:wrap;gap:6px}
+  .nbtn{background:#161b26;color:#cbd5e1;border:1px solid #263042;padding:6px 11px;border-radius:8px;text-decoration:none;font-size:0.84rem;font-weight:600;cursor:pointer}
+  .nbtn.act,.pbtn{background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#161b26;border:1px solid #263042;border-radius:12px;padding:10px 12px;margin-bottom:14px}
+  select,textarea,input{background:#0f172a;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 10px;font-size:0.9rem}
+  .p-box{position:relative;background:#161b26;border:1px solid #263042;border-radius:14px;padding:20px 22px;font-size:1.45rem;line-height:2.35;letter-spacing:0.03em;margin-bottom:16px}
+  .jw{display:inline;padding:2px 3px;border-radius:6px;cursor:pointer;transition:background .15s}
+  .jw:hover,.jw.sel{background:#0284c7;color:#fff}
+  #tip{position:absolute;display:none;z-index:50;min-width:230px;max-width:310px;background:#0f172a;border:1.5px solid #38bdf8;border-radius:12px;padding:11px 13px;box-shadow:0 10px 28px rgba(0,0,0,.65);font-size:0.9rem;line-height:1.45}
+  .t-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:6px;margin-bottom:6px}
+  .t-jp{font-size:1.25rem;font-weight:800;color:#fff;cursor:pointer}.t-rom{color:#38bdf8;font-weight:700;font-size:0.92rem}
+  .t-mean{color:#e2e8f0;margin-bottom:6px}.t-bn{color:#4ade80;font-weight:600}
+  .k-list{border-top:1px dashed #334155;padding-top:6px;margin-top:4px;display:flex;flex-direction:column;gap:4px}
+  .k-item{font-size:0.8rem;background:#161b26;padding:4px 7px;border-radius:6px}
+  .k-char{font-weight:800;color:#fbbf24;font-size:0.95rem;margin-right:4px}
+  .sent-card{background:#161b26;border:1px solid #263042;border-radius:12px;padding:12px 15px;margin-bottom:9px}
+  .s-jp{font-size:1.1rem;font-weight:700;color:#fff}.s-rom{font-size:0.86rem;color:#38bdf8;margin:2px 0}
+  .s-en{font-size:0.92rem;color:#e2e8f0}.s-bn{font-size:0.92rem;color:#4ade80;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="index.html">🇯🇵 FarhadJP</a>
+    <div class="nav-links">
+      <a class="nbtn" href="index.html">N5 Lessons</a>
+      <a class="nbtn act" href="reading.html">📖 Reading</a>
+      <a class="nbtn" href="videos.html">🎬 Videos</a>
+      <a class="nbtn" href="grammar-practice.html">✍ Grammar</a>
+      <a class="nbtn" href="mock-exam.html">🎓 Mock Exam</a>
+      <a class="nbtn" href="roadmap.html">🧭 Roadmap</a>
+    </div>
+  </div>
+  <div class="controls">
+    <select id="topicSel" onchange="pickTopic()"></select>
+    <button class="nbtn pbtn" onclick="nextStory()">✨ New N5 Paragraph</button>
+    <button class="nbtn" onclick="speakWord(all[curIdx].text)">🔊 Listen All</button>
+    <button class="nbtn" onclick="pasteBox.style.display=pasteBox.style.display==='none'?'block':'none'">+ Paste Own</button>
+  </div>
+  <div id="pasteBox" style="display:none;background:#161b26;border:1px solid #38bdf8;border-radius:12px;padding:12px;margin-bottom:14px">
+    <input id="cTitle" placeholder="Story Title (optional)" style="width:95%;margin-bottom:6px">
+    <textarea id="cText" rows="3" placeholder="Paste any 5-6 line Japanese paragraph here..." style="width:95%;margin-bottom:6px"></textarea>
+    <button class="nbtn pbtn" onclick="addCustom()">Load Paragraph</button>
+  </div>
+  <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:6px">💡 Tap any word to <b>hear pronunciation</b> + see inline <b>Romaji · English · বাংলা · Kanji breakdown</b></div>
+  <div class="p-box" id="pBox"><div id="pText"></div><div id="tip"></div></div>
+  <h4 style="color:#38bdf8;margin:12px 0 8px">Sentence-by-Sentence Meaning (Romaji · English · বাংলা)</h4>
+  <div id="sList"></div>
+</div>
+<script>
+const STORIES = [
+  { cat: "Weekend & Hobbies", title: "Sunday at the Park", text: "今日は日曜日です。私は友達と大きい公園へ行きます。公園で一緒にテニスをします。それから、喫茶店で冷たいコーヒーを飲みます。とても楽しい週末です。" },
+  { cat: "Weekend & Hobbies", title: "Movies & Music", text: "私の趣味は映画を見ることです。土曜日によく日本の映画を見ます。時々、部屋で静かな音楽を聞きます。夜は新しい本を読みます。休みの日はとてもリラックスできます。" },
+  { cat: "Family & Home", title: "My Family", text: "私の家族は四人です。父と母と姉がいます。父は会社員で、毎日忙しいです。母は料理がとても上手です。私たちは東京の小さい家に住んでいます。" },
+  { cat: "Family & Home", title: "My Room & Cat", text: "私の部屋は二階にあります。部屋の窓から綺麗な山が見えます。机の上にパソコンと日本語の本があります。ベッドの下に白い猫がいます。毎日猫と遊びます。" },
+  { cat: "Seasons & Weather", title: "Spring in Japan", text: "日本には四つの季節があります。春はとても暖かいです。公園にピンクの桜が咲きます。みんな桜の下でお弁当を食べます。私は春が一番好きです。" },
+  { cat: "Seasons & Weather", title: "Rainy Day", text: "今日は朝から雨が降っています。空は暗くて、少し寒いです。私は青い傘を持って駅まで歩きます。電車の中は人がたくさんいます。早く晴れてほしいです。" },
+  { cat: "Short Stories", title: "The Lost Wallet", text: "昨日、田中さんは駅で黒い財布を拾いました。財布の中に一万円と写真がありました。田中さんはすぐに交番へ行きました。警察官は親切にありがとうございましたと言いました。田中さんはとても嬉しい気持ちになりました。" },
+  { cat: "Short Stories", title: "First Sushi Restaurant", text: "先週、私は初めて寿司屋へ行きました。お店の中は明るくて綺麗でした。私はマグロと卵の寿司を注文しました。とても美味しくて、たくさん食べました。また来週も行きたいです。" }
+];
+let custom = JSON.parse(localStorage.getItem("fjp_read_v1") || "[]"), all = [...STORIES, ...custom], curIdx = 0;
+const cache = JSON.parse(localStorage.getItem("fjp_rcache_v1") || "{}");
+const G_EN = "https://" + "translate." + "googleapis.com" + "/translate_a/single?client=gtx&sl=ja&tl=en&dt=t&dt=rm&q=";
+const G_BN = "https://" + "translate." + "googleapis.com" + "/translate_a/single?client=gtx&sl=ja&tl=bn&dt=t&q=";
+const J_URL = "https://" + "jotoba." + "de/api/search/words";
+const J_KANJI = "https://" + "jotoba." + "de/api/search/kanji";
+const KM = {きゃ:"kya",きゅ:"kyu",きょ:"kyo",しゃ:"sha",しゅ:"shu",しょ:"sho",ちゃ:"cha",ちゅ:"chu",ちょ:"cho",にゃ:"nya",にゅ:"nyu",にょ:"nyo",ひゃ:"hya",ひゅ:"hyu",ひょ:"hyo",みゃ:"mya",みゅ:"myu",みょ:"myo",りゃ:"rya",りゅ:"ryu",りょ:"ryo",ぎゃ:"gya",ぎゅ:"gyu",ぎょ:"gyo",じゃ:"ja",じゅ:"ju",じょ:"jo",びゃ:"bya",びゅ:"byu",びょ:"byo",ぴゃ:"pya",ぴゅ:"pyu",ぴょ:"pyo",あ:"a",い:"i",う:"u",え:"e",お:"o",か:"ka",き:"ki",く:"ku",け:"ke",こ:"ko",さ:"sa",し:"shi",す:"su",せ:"se",そ:"so",た:"ta",ち:"chi",つ:"tsu",て:"te",と:"to",な:"na",に:"ni",ぬ:"nu",ね:"ne",の:"no",は:"ha",ひ:"hi",ふ:"fu",へ:"he",ほ:"ho",ま:"ma",み:"mi",む:"mu",め:"me",も:"mo",や:"ya",ゆ:"yu",よ:"yo",ら:"ra",り:"ri",る:"ru",れ:"re",ろ:"ro",わ:"wa",を:"o",ん:"n",が:"ga",ぎ:"gi",ぐ:"gu",げ:"ge",ご:"go",ざ:"za",じ:"ji",ず:"zu",ぜ:"ze",ぞ:"zo",だ:"da",ぢ:"ji",づ:"zu",で:"de",ど:"do",ば:"ba",び:"bi",ぶ:"bu",べ:"be",ぼ:"bo",ぱ:"pa",ぴ:"pi",ぷ:"pu",ぺ:"pe",ぽ:"po","。":".","、":",","！":"!","？":"?"};
+function toRom(t){let s=t.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)),r="";for(let i=0;i<s.length;i++){const c=s[i],n=s.slice(i,i+2);if(c==="っ"){const nx=KM[s.slice(i+1,i+3)]||KM[s[i+1]]||"";r+=nx?nx[0]:"";continue}if(c==="ー"){r+=r.slice(-1);continue}if(KM[n]){r+=KM[n];i++;continue}r+=KM[c]!==undefined?KM[c]:c}return r}
+function speakWord(w){if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang="ja-JP";u.rate=0.9;speechSynthesis.speak(u)}}
+async function trText(txt){
+  if(cache[txt])return cache[txt];
+  const [ge,gb]=await Promise.all([fetch(G_EN+encodeURIComponent(txt)).then(r=>r.json()).catch(()=>null),fetch(G_BN+encodeURIComponent(txt)).then(r=>r.json()).catch(()=>null)]);
+  const en=Array.isArray(ge?.[0])?ge[0].map(x=>x?.[0]||"").join("").trim():"";
+  const bn=Array.isArray(gb?.[0])?gb[0].map(x=>x?.[0]||"").join("").trim():"";
+  let rom=Array.isArray(ge?.[0])?ge[0].map(x=>x?.[3]||x?.[2]||"").join(" ").trim():"";
+  if(!rom||/[\u4E00-\u9FAF]/.test(rom))rom=toRom(txt);
+  const out={en,bn,rom};if(en||bn){cache[txt]=out;localStorage.setItem("fjp_rcache_v1",JSON.stringify(cache))}return out;
+}
+async function getWordInfo(w){
+  if(cache["w_"+w])return cache["w_"+w];
+  const [tr,jr]=await Promise.all([trText(w),fetch(J_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:w,language:"English",no_english:false})}).then(r=>r.json()).catch(()=>null)]);
+  const top=jr?.words?.[0],kana=top?.reading?.kana||"",rom=kana?toRom(kana):tr.rom,en=top?.senses?.[0]?.glosses?.slice(0,2).join(", ")||tr.en||"—",bn=tr.bn||"—";
+  const ks=[...new Set([...w].filter(c=>/[\u4E00-\u9FAF]/.test(c)))];
+  const kInfo=await Promise.all(ks.map(async k=>{const kr=await fetch(J_KANJI,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:k,language:"English",no_english:false})}).then(r=>r.json()).catch(()=>null);const kd=kr?.kanji?.[0],ken=kd?.meanings?.slice(0,2).join(", ")||"",kbn=(await trText(ken||k)).bn||"",krom=kd?.onyomi?.[0]?toRom(kd.onyomi[0]):(kd?.kunyomi?.[0]?toRom(kd.kunyomi[0].split(".")[0]):"");return{k,krom,ken,kbn}}));
+  const out={rom,en,bn,kInfo};cache["w_"+w]=out;localStorage.setItem("fjp_rcache_v1",JSON.stringify(cache));return out;
+}
+function fillSel(){topicSel.innerHTML=all.map((s,i)=>`<option value="${i}">${s.cat}: ${s.title}</option>`).join("");topicSel.value=curIdx}
+function pickTopic(){curIdx=parseInt(topicSel.value)||0;renderStory()}
+function nextStory(){curIdx=(curIdx+1)%all.length;topicSel.value=curIdx;renderStory()}
+function addCustom(){const txt=cText.value.trim();if(!txt)return;custom.push({cat:"My Custom",title:cTitle.value.trim()||"Custom Story "+(custom.length+1),text:txt});localStorage.setItem("fjp_read_v1",JSON.stringify(custom));all=[...STORIES,...custom];curIdx=all.length-1;fillSel();renderStory();pasteBox.style.display="none";cText.value=""}
+async function renderStory(){
+  tip.style.display="none";const st=all[curIdx];pText.innerHTML="";
+  const segs=typeof Intl!=="undefined"&&Intl.Segmenter?Array.from(new Intl.Segmenter("ja",{granularity:"word"}).segment(st.text)):[{segment:st.text,isWordLike:true}];
+  segs.forEach(s=>{const sp=document.createElement("span");sp.textContent=s.segment;if(s.isWordLike){sp.className="jw";sp.onclick=e=>showTip(e,sp,s.segment)}pText.appendChild(sp)});
+  const sents=st.text.split(/(?<=[。！？])/).map(x=>x.trim()).filter(Boolean);
+  sList.innerHTML=sents.map(s=>`<div class="sent-card"><div class="s-jp">${s}</div><div class="s-rom">Loading Romaji...</div><div class="s-en"></div><div class="s-bn"></div></div>`).join("");
+  const cards=sList.querySelectorAll(".sent-card");
+  sents.forEach(async(s,i)=>{const r=await trText(s);if(cards[i]){cards[i].querySelector(".s-rom").textContent=r.rom;cards[i].querySelector(".s-en").textContent=r.en;cards[i].querySelector(".s-bn").textContent=r.bn}});
+}
+async function showTip(e,el,w){
+  e.stopPropagation();speakWord(w);document.querySelectorAll(".jw.sel").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");
+  const r=el.getBoundingClientRect(),br=pBox.getBoundingClientRect();
+  tip.style.display="block";tip.style.top=(r.bottom-br.top+6)+"px";tip.style.left=Math.min(Math.max(8,r.left-br.left),br.width-260)+"px";
+  tip.innerHTML=`<div class="t-head"><span class="t-jp">${w} 🔊</span><span class="t-rom">...</span></div><div>Loading meaning...</div>`;
+  const info=await getWordInfo(w);
+  const kHtml=info.kInfo.length?`<div class="k-list">${info.kInfo.map(k=>`<div class="k-item"><span class="k-char">${k.k}</span> <span style="color:#38bdf8">${k.krom}</span> · ${k.ken} · <span style="color:#4ade80">${k.kbn}</span></div>`).join("")}</div>`:"";
+  tip.innerHTML=`<div class="t-head"><span class="t-jp" onclick="event.stopPropagation();speakWord('${w}')">${w} 🔊</span><span class="t-rom">${info.rom}</span></div><div class="t-mean">${info.en}</div><div class="t-bn">${info.bn}</div>${kHtml}`;
+}
+document.addEventListener("click",()=>{tip.style.display="none";document.querySelectorAll(".jw.sel").forEach(x=>x.classList.remove("sel"))});
+fillSel();renderStory();
+</script>
+</body>
+</html>
