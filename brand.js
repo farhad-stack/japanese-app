@@ -178,8 +178,20 @@
     });
   }
 
+function addReadingLink() {
+    const videosLink = document.querySelector('a[href*="videos.html"]');
+    if (!videosLink || document.getElementById("fjp-reading-nav")) return;
+    const rLink = videosLink.cloneNode(true);
+    rLink.id = "fjp-reading-nav";
+    rLink.href = "reading.html";
+    rLink.textContent = "📖 Reading";
+    rLink.classList.remove("active", "act", "primary");
+    videosLink.after(rLink);
+  }
+
   function init() {
     applyBrand();
+    addReadingLink();
     setupMobileDrawer();
   }
 
