@@ -117,7 +117,77 @@ async function showTip(e,el,w){
   tip.innerHTML=`<div class="t-head"><span class="t-jp" onclick="event.stopPropagation();speakWord('${w}')">${w} 🔊</span><span class="t-rom">${info.rom}</span></div><div class="t-mean">${info.en}</div><div class="t-bn">${info.bn}</div>${kHtml}`;
 }
 document.addEventListener("click",()=>{tip.style.display="none";document.querySelectorAll(".jw.sel").forEach(x=>x.classList.remove("sel"))});
-fillSel();renderStory();
+let savedWords = JSON.parse(localStorage.getItem("fjp_saved_words_v1") || "[]"), qIdx = 0, qFlip = false;
+function saveCurWord(w, rom, en, bn) {
+  if (!savedWords.some(x => x.w === w)) {
+    savedWords.push({ w, rom, en, bn });
+    localStorage.setItem("fjp_saved_words_v1", JSON.stringify(savedWords));
+  }
+  const btn = document.getElementById("saveWBtn");
+  if (btn) { btn.textContent = "✓ Saved"; btn.style.background = "#16a34a"; }
+  updateSavedCount();
+}
+function updateSavedCount() {
+  let b = document.getElementById("quizOpenBtn");
+  if (!b) {
+    b = document.createElement("button"); b.id = "quizOpenBtn"; b.className = "nbtn";
+    b.onclick = toggleQuizBox; document.querySelector(".controls").appendChild(b);
+  }
+  b.textContent = `🗂 Flashcards (${savedWords.length})`;
+}
+function toggleQuizBox() {
+  let box = document.getElementById("quizBox");
+  if (!box) {
+    box = document.createElement("div"); box.id = "quizBox";
+    box.style.cssText = "display:none;background:#161b26;border:1.5px solid #38bdf8;border-radius:14px;padding:16px;margin-bottom:14px;text-align:center";
+    document.getElementById("pBox").before(box);
+  }
+  box.style.display = box.style.display === "none" ? "block" : "none";
+  if (box.style.display === "block") { qIdx = 0; qFlip = false; renderQuiz(); }
+}
+function renderQuiz() {
+  const box = document.getElementById("quizBox");
+  if (!savedWords.length) { box.innerHTML = `<p style="color:#94a3b8;margin:6px 0">No saved words yet! Tap any word in the story and click <b>+ Save</b>.</p>`; return; }
+  const item = savedWords[qIdx % savedWords.length];
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.82rem;color:#94a3b8">
+      <span>Card ${(qIdx % savedWords.length) + 1} of ${savedWords.length}</span>
+      <button class="nbtn" style="padding:3px 8px;font-size:0.75rem" onclick="savedWords.splice(${qIdx % savedWords.length},1);localStorage.setItem('fjp_saved_words_v1',JSON.stringify(savedWords));updateSavedCount();renderQuiz()">🗑 Delete</button>
+    </div>
+    <div onclick="qFlip=!qFlip;renderQuiz()" style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:22px 14px;cursor:pointer;margin-bottom:10px">
+      <div style="font-size:2rem;font-weight:800;color:#fff">${item.w}</div>
+      ${qFlip ? `<div style="color:#38bdf8;font-weight:700;margin-top:6px">${item.rom}</div><div style="color:#e2e8f0;margin-top:4px">${item.en}</div><div style="color:#4ade80;font-weight:600;margin-top:2px">${item.bn}</div>` : `<div style="color:#64748b;font-size:0.82rem;margin-top:8px">👆 Tap card to flip</div>`}
+    </div>
+    <div>
+      <button class="nbtn" onclick="speakWord('${item.w}')">🔊 Listen</button>
+      <button class="nbtn pbtn" onclick="qFlip=!qFlip;renderQuiz()">Flip</button>
+      <button class="nbtn" onclick="qIdx++;qFlip=false;renderQuiz()">Next ➡</button>
+    </div>`;
+}
+function fillSel(){topicSel.innerHTML=all.map((s,i)=>`<option value="${i}">${s.cat}: ${s.title}</option>`).join("");topicSel.value=curIdx}
+function pickTopic(){curIdx=parseInt(topicSel.value)||0;renderStory()}
+function nextStory(){curIdx=(curIdx+1)%all.length;topicSel.value=curIdx;renderStory()}
+function addCustom(){const txt=cText.value.trim();if(!txt)return;custom.push({cat:"My Custom",title:cTitle.value.trim()||"Custom Story "+(custom.length+1),text:txt});localStorage.setItem("fjp_read_v1",JSON.stringify(custom));all=[...STORIES,...custom];curIdx=all.length-1;fillSel();renderStory();pasteBox.style.display="none";cText.value=""}
+async function renderStory(){
+  tip.style.display="none";const st=all[curIdx];pText.innerHTML="";
+  const segs=typeof Intl!=="undefined"&&Intl.Segmenter?Array.from(new Intl.Segmenter("ja",{granularity:"word"}).segment(st.text)):[{segment:st.text,isWordLike:true}];
+  segs.forEach(s=>{const sp=document.createElement("span");sp.textContent=s.segment;if(s.isWordLike){sp.className="jw";sp.onclick=e=>showTip(e,sp,s.segment)}pText.appendChild(sp)});
+  const sents=st.text.split(/(?<=[。！？])/).map(x=>x.trim()).filter(Boolean);
+  sList.innerHTML=sents.map(s=>`<div class="sent-card"><div class="s-jp">${s}</div><div class="s-rom">Loading Romaji...</div><div class="s-en"></div><div class="s-bn"></div></div>`).join("");
+  const cards=sList.querySelectorAll(".sent-card");
+  sents.forEach(async(s,i)=>{const r=await trText(s);if(cards[i]){cards[i].querySelector(".s-rom").textContent=r.rom;cards[i].querySelector(".s-en").textContent=r.en;cards[i].querySelector(".s-bn").textContent=r.bn}});
+}
+async function showTip(e,el,w){
+  e.stopPropagation();speakWord(w);document.querySelectorAll(".jw.sel").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");
+  const r=el.getBoundingClientRect(),br=pBox.getBoundingClientRect();
+  tip.style.display="block";tip.style.top=(r.bottom-br.top+6)+"px";tip.style.left=Math.min(Math.max(8,r.left-br.left),br.width-260)+"px";
+  tip.innerHTML=`<div class="t-head"><span class="t-jp">${w} 🔊</span><span class="t-rom">...</span></div><div>Loading meaning...</div>`;
+  const info=await getWordInfo(w),isSaved=savedWords.some(x=>x.w===w);
+  const kHtml=info.kInfo.length?`<div class="k-list">${info.kInfo.map(k=>`<div class="k-item"><span class="k-char">${k.k}</span> <span style="color:#38bdf8">${k.krom}</span> · ${k.ken} · <span style="color:#4ade80">${k.kbn}</span></div>`).join("")}</div>`:"";
+  tip.innerHTML=`<div class="t-head"><span class="t-jp" onclick="event.stopPropagation();speakWord('${w}')">${w} 🔊</span><span class="t-rom">${info.rom}</span><button id="saveWBtn" class="nbtn pbtn" style="padding:3px 8px;font-size:0.75rem" onclick="event.stopPropagation();saveCurWord('${w}','${info.rom.replace(/'/g,"")}','${info.en.replace(/'/g,"")}','${info.bn.replace(/'/g,"")}')">${isSaved?"✓ Saved":"+ Save"}</button></div><div class="t-mean">${info.en}</div><div class="t-bn">${info.bn}</div>${kHtml}`;
+}
+document.addEventListener("click",()=>{tip.style.display="none";document.querySelectorAll(".jw.sel").forEach(x=>x.classList.remove("sel"))});
+updateSavedCount();fillSel();renderStory();
 </script>
 </body>
 </html>
