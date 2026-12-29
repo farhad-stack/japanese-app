@@ -184,6 +184,7 @@ function buildGlobalNav() {
     const pages = [
       { href: "index.html", label: "📚 N5 Lessons" },
       { href: "reading.html", label: "📖 Reading" },
+      { href: "listening.html", label: "🎧 Listening" },
       { href: "videos.html", label: "🎬 Videos" },
       { href: "grammar-practice.html", label: "✍ Grammar" },
       { href: "mock-exam.html", label: "🎓 Mock Exam" },
