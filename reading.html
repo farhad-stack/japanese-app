@@ -166,7 +166,56 @@ function renderQuiz() {
 }
 function fillSel(){topicSel.innerHTML=all.map((s,i)=>`<option value="${i}">${s.cat}: ${s.title}</option>`).join("");topicSel.value=curIdx}
 function pickTopic(){curIdx=parseInt(topicSel.value)||0;renderStory()}
-function nextStory(){curIdx=(curIdx+1)%all.length;topicSel.value=curIdx;renderStory()}
+const BANK = {
+  "Weekend & Hobbies": [
+    ["今日は土曜日です。","明日は日曜日です。","週末は学校がありません。"],
+    ["私は友達と大きい公園へ行きます。","私は一人で図書館へ行きます。","私は駅前の喫茶店へ行きます。","私は新しい映画館へ行きます。"],
+    ["そこで一緒にテニスをします。","静かな席で日本語の本を読みます。","面白い日本の映画を見ます。","友達とたくさん話します。"],
+    ["それから、冷たいコーヒーを飲みます。","お昼に美味しいラーメンを食べます。","帰りにスーパーで果物を買います。","駅の近くで写真を撮ります。"],
+    ["とても楽しい週末です。","休みの日はとてもリラックスできます。","また来週も行きたいです。"]
+  ],
+  "Family & Home": [
+    ["私の家族は四人です。","私の家族は五人です。","私たちは東京の小さい家に住んでいます。"],
+    ["父は会社員で、毎日忙しいです。","母は料理がとても上手です。","兄は大学生で、英語を勉強しています。","姉は病院で働いています。"],
+    ["私の部屋は二階にあります。","部屋の窓から綺麗な山が見えます。","庭に小さい木と花があります。"],
+    ["机の上にパソコンと辞書があります。","ベッドの下に白い猫がいます。","毎日家族と晩ご飯を食べます。"],
+    ["私は家族が大好きです。","毎日とても賑やかで楽しいです。","休みの日は家でゆっくり休みます。"]
+  ],
+  "Seasons & Weather": [
+    ["日本には四つの季節があります。","今日は朝からいい天気です。","今日は朝から雨が降っています。","今日は少し風が強いです。"],
+    ["春はとても暖かくて綺麗です。","夏は暑くて、海へ行く人が多いです。","秋は涼しくて、山の葉が赤くなります。","冬は寒くて、時々雪が降ります。"],
+    ["公園にピンクの桜が咲きます。","私は青い傘を持って駅まで歩きます。","空は暗くて、少し寒いです。","冷たいジュースが飲みたくなります。"],
+    ["みんな桜の下でお弁当を食べます。","電車の中は人がたくさんいます。","友達と公園を散歩します。"],
+    ["私はこの季節が一番好きです。","早く晴れてほしいです。","明日はもっと暖かくなるでしょう。"]
+  ]
+};
+const EXTRA_SHORT = [
+  { title: "The Forgotten Umbrella", text: "今朝、山田さんは電車の中に青い傘を忘れました。駅に着いてから気がつきました。すぐに駅員さんに聞きました。駅員さんは親切に探してくれました。十分後に傘が見つかって、山田さんはとても安心しました。" },
+  { title: "A Present for Mother", text: "昨日、私はデパートで母の誕生日プレゼントを探しました。綺麗なスカーフと美味しいお菓子を見ました。少し迷いましたが、ピンクのスカーフを買いました。家に帰って母に渡しました。母はとても喜んでくれました。" },
+  { title: "The New Cat", text: "先月、私の家に小さい白い猫が来ました。最初は少し怖がっていましたが、今はとても元気です。毎日ミルクを飲んで、よく寝ます。私が学校から帰ると、玄関まで走ってきます。毎日がとても楽しくなりました。" },
+  { title: "Wrong Train", text: "日曜日、私は友達に会うために新宿へ行きました。でも、間違えて反対の電車に乗りました。次の駅で降りて、急いで乗り換えました。十分遅れましたが、友達は笑顔で待っていました。それから一緒に楽しく昼ご飯を食べました。" },
+  { title: "Cooking Curry", text: "今日の晩ご飯は私が作りました。スーパーで肉とじゃがいもと人参を買いました。台所で野菜を切って、美味しいカレーを作りました。家族みんなで一緒に食べました。父も母もとても美味しいと言ってくれました。" }
+];
+let shortIdx = 0;
+function nextStory() {
+  const curCat = all[curIdx]?.cat || "Weekend & Hobbies";
+  if (curCat === "Short Stories") {
+    const pick = EXTRA_SHORT[shortIdx % EXTRA_SHORT.length];
+    shortIdx++;
+    if (!all.some(x => x.title === pick.title)) {
+      all.push({ cat: "Short Stories", title: pick.title, text: pick.text });
+      curIdx = all.length - 1;
+    } else {
+      curIdx = all.findIndex(x => x.title === pick.title);
+    }
+    fillSel(); renderStory(); return;
+  }
+  const pool = BANK[curCat] || BANK["Weekend & Hobbies"];
+  const text = pool.map(arr => arr[Math.floor(Math.random() * arr.length)]).join("");
+  const num = all.filter(x => x.cat === curCat).length + 1;
+  all.push({ cat: curCat, title: `${curCat} #${num}`, text });
+  curIdx = all.length - 1; fillSel(); renderStory();
+}
 function addCustom(){const txt=cText.value.trim();if(!txt)return;custom.push({cat:"My Custom",title:cTitle.value.trim()||"Custom Story "+(custom.length+1),text:txt});localStorage.setItem("fjp_read_v1",JSON.stringify(custom));all=[...STORIES,...custom];curIdx=all.length-1;fillSel();renderStory();pasteBox.style.display="none";cText.value=""}
 async function renderStory(){
   tip.style.display="none";const st=all[curIdx];pText.innerHTML="";
