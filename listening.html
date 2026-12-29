@@ -280,7 +280,7 @@ function nextQ(reset) {
   for (let tries = 0; tries < 25; tries++) {
     if (m === "Dynamic") cand = makeDynamic();
     else {
-      const pool = m === "ALL" ? [...BANK, makeDynamic(), makeDynamic(), makeDynamic()] : BANK.filter(x => x.type === m);
+      const pool = m === "ALL" ? [BANK[Math.floor(Math.random() * BANK.length)], makeDynamic(), makeDynamic(), makeDynamic()] : BANK.filter(x => x.type === m);
       cand = pool[Math.floor(Math.random() * pool.length)];
     }
     const key = cand.lines.map(l => l.jp).join("|");
