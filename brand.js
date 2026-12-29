@@ -189,9 +189,35 @@ function addReadingLink() {
     videosLink.after(rLink);
   }
 
+  function addGlobalRefresh() {
+    if (document.getElementById("fjp-refresh-btn")) return;
+    const nav = document.querySelector(".nav-links, .nav-actions, header nav, .navbar nav");
+    if (!nav) return;
+    const refEl = nav.querySelector("a, button");
+    const rb = document.createElement("button");
+    rb.id = "fjp-refresh-btn";
+    rb.className = refEl ? refEl.className.replace(/\b(active|act|primary|pbtn)\b/g, "").trim() : "btn";
+    rb.textContent = "🔄 Refresh";
+    rb.style.cursor = "pointer";
+    rb.onclick = async () => {
+      rb.textContent = "⏳ Updating...";
+      if ("caches" in window) {
+        const ks = await caches.keys();
+        await Promise.all(ks.map(k => caches.delete(k)));
+      }
+      if ("serviceWorker" in navigator) {
+        const rs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(rs.map(r => r.unregister()));
+      }
+      location.reload(true);
+    };
+    nav.appendChild(rb);
+  }
+
   function init() {
     applyBrand();
     addReadingLink();
+    addGlobalRefresh();
     setupMobileDrawer();
   }
 
