@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KikuJP — Studio Immersion Player</title>
+  <meta name="google" content="notranslate" />
+  <title>FarhadJP — Studio Immersion Player</title>
+  <link rel="icon" type="image/png" href="icon-512.png" />
   <style>
     :root {
       --bg: #090d16;
@@ -186,7 +188,7 @@
     }
 
     .sub-jp {
-      font-size: 1.42rem;
+      font-size: 1.38rem;
       font-weight: 700;
       color: #ffffff;
       letter-spacing: 0.02em;
@@ -331,7 +333,6 @@
       width: 180px;
     }
 
-    /* Shadowing Recorder Controls */
     .rec-bar {
       display: flex;
       flex-wrap: wrap;
@@ -520,7 +521,7 @@
 <header>
   <div class="brand">
     <a href="index.html" class="back-pill">← N5 Lessons</a>
-    <span>🎬 KikuJP Studio</span>
+    <span>🎬 FarhadJP Studio</span>
   </div>
   <div class="nav-actions">
     <button class="btn primary" onclick="openModal()">+ Import Video</button>
@@ -529,7 +530,6 @@
 </header>
 
 <main class="studio-grid">
-  <!-- LEFT 65%: Unified Cinema Frame + Fused Subtitles + Sleek Control Dock -->
   <section class="left-cinema">
     <div class="cinema-card">
       <div class="video-ratio">
@@ -574,7 +574,6 @@
       </div>
     </div>
 
-    <!-- Shadowing Voice Recorder Drawer -->
     <div class="study-drawer" id="drawer-shadow">
       <div class="drawer-top">
         <span>🎙️ Shadowing Studio — Listen, record your voice, and compare</span>
@@ -589,7 +588,6 @@
       <audio id="shadow-audio" style="display:none;"></audio>
     </div>
 
-    <!-- Word Breakdown Drawer -->
     <div class="study-drawer" id="drawer-breakdown">
       <div class="drawer-top">
         <span>🧩 Tap any word for meaning & pronunciation</span>
@@ -602,7 +600,6 @@
       </div>
     </div>
 
-    <!-- Sentence Puzzle Drawer -->
     <div class="study-drawer" id="drawer-puzzle">
       <div class="drawer-top">
         <span>🔀 Rebuild the sentence in order</span>
@@ -613,7 +610,6 @@
       <div id="puzzle-status" style="margin-top:6px; font-size:0.84rem; font-weight:600;"></div>
     </div>
 
-    <!-- Listening Blank Drawer -->
     <div class="study-drawer" id="drawer-blank">
       <div class="drawer-top">
         <span>❓ Listen and fill the missing word</span>
@@ -633,7 +629,6 @@
     </div>
   </section>
 
-  <!-- RIGHT 35%: Full Clickable Transcript -->
   <aside class="right-transcript">
     <div class="transcript-bar">
       <select id="lesson-select" class="lesson-picker" onchange="selectLesson(this.value)"></select>
@@ -643,16 +638,15 @@
   </aside>
 </main>
 
-<!-- Import Transcript Modal -->
 <div class="modal-bg" id="import-modal">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <h3>📥 Import YouTube Video & Transcript</h3>
       <button class="btn" onclick="closeModal()">✕</button>
     </div>
-    <input type="text" id="imp-title" placeholder="Lesson Title (e.g., Yuta — Street Interview)" />
-    <input type="text" id="imp-url" placeholder="YouTube URL or Video ID (e.g., https://youtu.be)" />
-    <textarea id="imp-raw" placeholder="Paste full YouTube transcript here (supports any timestamp format like 0:05, 00:05, [0:05 - 0:10], or inline timestamps)..."></textarea>
+    <input type="text" id="imp-title" placeholder="Lesson Title (e.g., Nihongo Dekita — Yamanote Line News)" />
+    <input type="text" id="imp-url" placeholder="YouTube URL or Video ID (e.g., https://youtu.be...)" />
+    <textarea id="imp-raw" placeholder="Paste full YouTube transcript here (automatically cleans mobile/desktop YouTube timestamps like 0:1717 seconds or 1:191 minute, 19 seconds)..."></textarea>
     <div style="display:flex; justify-content:flex-end; gap:8px;">
       <button class="btn" onclick="closeModal()">Cancel</button>
       <button class="btn primary" onclick="importTranscript()">Save & Play</button>
@@ -751,15 +745,29 @@
     return parts[0] || 0;
   }
 
+  // Handles YouTube's glued screen-reader timestamps like "0:1717 seconds" or "1:191 minute, 19 secondsdriver..."
   function parseTranscript(rawText) {
-    const rawLines = rawText
+    // Step 1: Normalize glued YouTube accessibility timestamps into clean "\n[MM:SS]\n" markers
+    // Matches patterns like: "0:1717 seconds", "1:111 minute, 11 seconds", "2:002 minutes", "1:02:051 hour, 2 minutes, 5 seconds"
+    const ytGluedTimeRegex = /(?:^|[\s.?!。！？])((?:\d{1,2}:)?\d{1,2}:\d{2})(?:\d+\s*(?:hours?|minutes?|seconds?)(?:\s*,\s*\d+\s*(?:hours?|minutes?|seconds?))*)/gi;
+
+    let normalized = rawText.replace(ytGluedTimeRegex, (match, cleanTs) => {
+      // Preserve punctuation before the timestamp if any
+      const leadChar = match[0];
+      const prefix = /[.?!。！？]/.test(leadChar) ? leadChar : "";
+      return `${prefix}\n[${cleanTs}]\n`;
+    });
+
+    // Also split standard inline timestamps like "0:17 Hello" or "[0:17] こんにちは"
+    normalized = normalized.replace(/(?:^|\n)\s*[\[\(]?\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)\s*(?:[-–—>to]+\s*(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)?\s*[\]\)]?\s*/gi, "\n[$1]\n");
+
+    const rawLines = normalized
       .split(/\r?\n/)
       .map(l => l.trim())
       .filter(Boolean);
 
-    const pureTimeRegex = /^[\[\(]?\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)\s*(?:[-–—>to]+\s*(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)?\s*[\]\)]?$/i;
-    const inlineTimeRegex = /^[\[\(]?\s*((?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)\s*(?:[-–—>to]+\s*(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)?\s*[\]\)]?\s+(.+)$/i;
-    const strayTimeStripper = /[\[\(]?\b(?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?\b[\]\)]?/g;
+    const pureBracketTime = /^\[((?:\d{1,2}:)?\d{1,2}:\d{2}(?:\.\d+)?)\]$/;
+    const leftoverScreenReader = /\b\d+\s*(?:hours?|minutes?|seconds?)(?:\s*,\s*\d+\s*(?:hours?|minutes?|seconds?))*/gi;
 
     const blocks = [];
     let current = null;
@@ -767,25 +775,14 @@
     for (const line of rawLines) {
       if (/^\d+$/.test(line)) continue;
 
-      const pureMatch = line.match(pureTimeRegex);
-      if (pureMatch) {
+      const timeMatch = line.match(pureBracketTime);
+      if (timeMatch) {
         if (current && current.texts.length) blocks.push(current);
-        current = { time: timeStrToSeconds(pureMatch[1]), texts: [] };
+        current = { time: timeStrToSeconds(timeMatch[1]), texts: [] };
         continue;
       }
 
-      const inlineMatch = line.match(inlineTimeRegex);
-      if (inlineMatch) {
-        if (current && current.texts.length) blocks.push(current);
-        const cleanedText = inlineMatch[2].replace(strayTimeStripper, "").trim();
-        current = {
-          time: timeStrToSeconds(inlineMatch[1]),
-          texts: cleanedText ? [cleanedText] : []
-        };
-        continue;
-      }
-
-      const cleanLine = line.replace(strayTimeStripper, "").trim();
+      const cleanLine = line.replace(leftoverScreenReader, "").trim();
       if (!cleanLine) continue;
 
       if (!current) {
@@ -1007,7 +1004,6 @@
     if (activeDrawer === "blank") buildBlank();
   }
 
-  // Shadowing Voice Recorder (Browser MediaRecorder API)
   let mediaRecorder = null;
   let audioChunks = [];
   let isRecording = false;
@@ -1303,7 +1299,6 @@
     return String(str).replace(/'/g, "\\'");
   }
 
-  // Hands-free keyboard shortcuts (Space, A, R, D, ArrowLeft, ArrowRight)
   document.addEventListener("keydown", e => {
     const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
