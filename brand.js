@@ -178,37 +178,34 @@
     });
   }
 
-function addReadingLink() {
-    const videosLink = document.querySelector('a[href*="videos.html"]');
-    if (!videosLink || document.getElementById("fjp-reading-nav")) return;
-    const rLink = videosLink.cloneNode(true);
-    rLink.id = "fjp-reading-nav";
-    rLink.href = "reading.html";
-    rLink.textContent = "📖 Reading";
-    rLink.classList.remove("active", "act", "primary");
-    videosLink.after(rLink);
-  }
-
-  function addGlobalRefresh() {
-    if (document.getElementById("fjp-refresh-btn")) return;
-    const nav = document.querySelector(".nav-links, .nav-actions, header nav, .navbar nav");
-    if (!nav) return;
-    const refEl = nav.querySelector("a, button");
+function buildGlobalNav() {
+    const header = document.querySelector("header, .navbar, .top-bar, .top");
+    if (!header || document.getElementById("fjp-global-nav")) return;
+    const pages = [
+      { href: "index.html", label: "📚 N5 Lessons" },
+      { href: "reading.html", label: "📖 Reading" },
+      { href: "videos.html", label: "🎬 Videos" },
+      { href: "grammar-practice.html", label: "✍ Grammar" },
+      { href: "mock-exam.html", label: "🎓 Mock Exam" },
+      { href: "roadmap.html", label: "🧭 Roadmap" }
+    ];
+    let nav = header.querySelector("nav, .nav-links, .nav-actions, .nav-buttons");
+    if (!nav) { nav = document.createElement("nav"); header.appendChild(nav); }
+    nav.id = "fjp-global-nav";
+    nav.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center";
+    const cur = location.pathname.split("/").pop() || "index.html";
+    nav.innerHTML = pages.map(p => {
+      const isAct = cur === p.href;
+      return `<a href="${p.href}" style="background:${isAct ? "#0284c7" : "#1e293b"};color:${isAct ? "#fff" : "#cbd5e1"};border:1px solid ${isAct ? "#38bdf8" : "#334155"};padding:6px 11px;border-radius:8px;text-decoration:none;font-size:0.84rem;font-weight:${isAct ? "700" : "600"};white-space:nowrap">${p.label}</a>`;
+    }).join("");
     const rb = document.createElement("button");
     rb.id = "fjp-refresh-btn";
-    rb.className = refEl ? refEl.className.replace(/\b(active|act|primary|pbtn)\b/g, "").trim() : "btn";
     rb.textContent = "🔄 Refresh";
-    rb.style.cursor = "pointer";
+    rb.style.cssText = "background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:6px 11px;border-radius:8px;font-size:0.84rem;font-weight:700;cursor:pointer;white-space:nowrap";
     rb.onclick = async () => {
       rb.textContent = "⏳ Updating...";
-      if ("caches" in window) {
-        const ks = await caches.keys();
-        await Promise.all(ks.map(k => caches.delete(k)));
-      }
-      if ("serviceWorker" in navigator) {
-        const rs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(rs.map(r => r.unregister()));
-      }
+      if ("caches" in window) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); }
+      if ("serviceWorker" in navigator) { const rs = await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r => r.unregister())); }
       location.reload(true);
     };
     nav.appendChild(rb);
@@ -216,8 +213,7 @@ function addReadingLink() {
 
   function init() {
     applyBrand();
-    addReadingLink();
-    addGlobalRefresh();
+    buildGlobalNav();
     setupMobileDrawer();
   }
 
