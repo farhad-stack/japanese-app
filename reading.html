@@ -26,6 +26,8 @@
   .sent-card{background:#161b26;border:1px solid #263042;border-radius:12px;padding:12px 15px;margin-bottom:9px}
   .s-jp{font-size:1.1rem;font-weight:700;color:#fff}.s-rom{font-size:0.86rem;color:#38bdf8;margin:2px 0}
   .s-en{font-size:0.92rem;color:#e2e8f0}.s-bn{font-size:0.92rem;color:#4ade80;margin-top:2px}
+ruby{ruby-align:center}rt{font-size:0.58em;color:#38bdf8;font-weight:600;letter-spacing:0}
+  .hide-furi rt{display:none}
 </style>
 </head>
 <body>
@@ -45,6 +47,7 @@
     <select id="topicSel" onchange="pickTopic()"></select>
     <button class="nbtn pbtn" onclick="nextStory()">✨ New N5 Paragraph</button>
     <button class="nbtn" onclick="speakWord(all[curIdx].text)">🔊 Listen All</button>
+    <button class="nbtn act" id="furiBtn" onclick="pText.classList.toggle('hide-furi');this.classList.toggle('act')">あ Furigana</button>
     <button class="nbtn" onclick="pasteBox.style.display=pasteBox.style.display==='none'?'block':'none'">+ Paste Own</button>
   </div>
   <div id="pasteBox" style="display:none;background:#161b26;border:1px solid #38bdf8;border-radius:12px;padding:12px;margin-bottom:14px">
@@ -217,14 +220,58 @@ function nextStory() {
   curIdx = all.length - 1; fillSel(); renderStory();
 }
 function addCustom(){const txt=cText.value.trim();if(!txt)return;custom.push({cat:"My Custom",title:cTitle.value.trim()||"Custom Story "+(custom.length+1),text:txt});localStorage.setItem("fjp_read_v1",JSON.stringify(custom));all=[...STORIES,...custom];curIdx=all.length-1;fillSel();renderStory();pasteBox.style.display="none";cText.value=""}
-async function renderStory(){
-  tip.style.display="none";const st=all[curIdx];pText.innerHTML="";
-  const segs=typeof Intl!=="undefined"&&Intl.Segmenter?Array.from(new Intl.Segmenter("ja",{granularity:"word"}).segment(st.text)):[{segment:st.text,isWordLike:true}];
-  segs.forEach(s=>{const sp=document.createElement("span");sp.textContent=s.segment;if(s.isWordLike){sp.className="jw";sp.onclick=e=>showTip(e,sp,s.segment)}pText.appendChild(sp)});
-  const sents=st.text.split(/(?<=[。！？])/).map(x=>x.trim()).filter(Boolean);
-  sList.innerHTML=sents.map(s=>`<div class="sent-card"><div class="s-jp">${s}</div><div class="s-rom">Loading Romaji...</div><div class="s-en"></div><div class="s-bn"></div></div>`).join("");
-  const cards=sList.querySelectorAll(".sent-card");
-  sents.forEach(async(s,i)=>{const r=await trText(s);if(cards[i]){cards[i].querySelector(".s-rom").textContent=r.rom;cards[i].querySelector(".s-en").textContent=r.en;cards[i].querySelector(".s-bn").textContent=r.bn}});
+function smartWords(txt) {
+  const raw = typeof Intl !== "undefined" && Intl.Segmenter
+    ? Array.from(new Intl.Segmenter("ja", { granularity: "word" }).segment(txt))
+    : [{ segment: txt, isWordLike: true }];
+  const out = [];
+  const SUF = /^(ます|ました|ません|ませんでした|たい|たかった|て|で|た|だ|ない|なかった|です|でした|ましょう|ませんか|ている|ています|ていた|ていました)$/;
+  for (let i = 0; i < raw.length; i++) {
+    let cur = { segment: raw[i].segment, isWordLike: raw[i].isWordLike };
+    while (cur.isWordLike && i + 1 < raw.length && SUF.test(raw[i + 1].segment)) {
+      cur.segment += raw[++i].segment;
+    }
+    out.push(cur);
+  }
+  return out;
+}
+function toRuby(w, kana) {
+  if (!kana || !/[\u4E00-\u9FAF]/.test(w)) return w;
+  let t = w.length - 1, k = kana.length - 1;
+  while (t >= 0 && k >= 0 && w[t] === kana[k] && !/[\u4E00-\u9FAF]/.test(w[t])) { t--; k--; }
+  const stem = w.slice(0, t + 1), tail = w.slice(t + 1), read = kana.slice(0, k + 1);
+  return read ? `<ruby>${stem}<rt>${read}</rt></ruby>${tail}` : w;
+}
+async function renderStory() {
+  tip.style.display = "none"; const st = all[curIdx]; pText.innerHTML = "";
+  const segs = smartWords(st.text);
+  segs.forEach(s => {
+    const sp = document.createElement("span");
+    sp.textContent = s.segment;
+    if (s.isWordLike) {
+      sp.className = "jw";
+      sp.onclick = e => showTip(e, sp, s.segment);
+      if (/[\u4E00-\u9FAF]/.test(s.segment)) {
+        fetch(J_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: s.segment, language: "English", no_english: false }) })
+          .then(r => r.json()).then(jr => {
+            const kana = jr?.words?.[0]?.reading?.kana;
+            if (kana) sp.innerHTML = toRuby(s.segment, kana);
+          }).catch(() => {});
+      }
+    }
+    pText.appendChild(sp);
+  });
+  const sents = st.text.split(/(?<=[。！？])/).map(x => x.trim()).filter(Boolean);
+  sList.innerHTML = sents.map(s => `<div class="sent-card"><div class="s-jp">${s}</div><div class="s-rom">Loading Romaji...</div><div class="s-en"></div><div class="s-bn"></div></div>`).join("");
+  const cards = sList.querySelectorAll(".sent-card");
+  sents.forEach(async (s, i) => {
+    const r = await trText(s);
+    if (cards[i]) {
+      cards[i].querySelector(".s-rom").textContent = r.rom;
+      cards[i].querySelector(".s-en").textContent = r.en;
+      cards[i].querySelector(".s-bn").textContent = r.bn;
+    }
+  });
 }
 async function showTip(e,el,w){
   e.stopPropagation();speakWord(w);document.querySelectorAll(".jw.sel").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");
