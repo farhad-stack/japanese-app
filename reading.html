@@ -225,7 +225,7 @@ function smartWords(txt) {
     ? Array.from(new Intl.Segmenter("ja", { granularity: "word" }).segment(txt))
     : [{ segment: txt, isWordLike: true }];
   const out = [];
-  const SUF = /^(ます|ました|ません|ませんでした|たい|たかった|て|で|た|だ|ない|なかった|です|でした|ましょう|ませんか|ている|ています|ていた|ていました)$/;
+ const SUF = /^(ます|まし|ませ|ました|ません|ませんでした|たい|たかった|て|で|た|だ|ない|なかった|です|でした|ましょう|ませんか|ている|ています|ていた|ていました|てきます|てきました|っ|ん|き|い|がっ|がって)$/;
   for (let i = 0; i < raw.length; i++) {
     let cur = { segment: raw[i].segment, isWordLike: raw[i].isWordLike };
     while (cur.isWordLike && i + 1 < raw.length && SUF.test(raw[i + 1].segment)) {
