@@ -225,10 +225,11 @@ function smartWords(txt) {
     ? Array.from(new Intl.Segmenter("ja", { granularity: "word" }).segment(txt))
     : [{ segment: txt, isWordLike: true }];
   const out = [];
- const SUF = /^(ます|まし|ませ|ました|ません|ませんでした|たい|たかった|て|で|た|だ|ない|なかった|です|でした|ましょう|ませんか|ている|ています|ていた|ていました|てきます|てきました|っ|ん|き|い|がっ|がって)$/;
+  const PART = /^(は|が|を|に|で|へ|と|も|の|か|よ|ね|や|から|まで|より)$/;
+  const SUF = /^(ます|まし|ませ|ました|ません|ませんでした|たい|たかった|て|で|た|だ|ない|なかった|です|でした|でし|ましょう|ませんか|ている|ています|ていた|ていました|てきます|てきました|く|くて|かった|っ|ん|き|い|べ|み|り|え|し|ち|ぎ|び|がっ|がって)$/;
   for (let i = 0; i < raw.length; i++) {
     let cur = { segment: raw[i].segment, isWordLike: raw[i].isWordLike };
-    while (cur.isWordLike && i + 1 < raw.length && SUF.test(raw[i + 1].segment)) {
+    while (cur.isWordLike && i + 1 < raw.length && raw[i + 1].isWordLike && !PART.test(raw[i + 1].segment) && (SUF.test(raw[i + 1].segment) || (/[\u4E00-\u9FAF]/.test(cur.segment) && /^[\u3041-\u3096]{1,2}$/.test(raw[i + 1].segment)))) {
       cur.segment += raw[++i].segment;
     }
     out.push(cur);
