@@ -37,7 +37,8 @@
     <button class="btn on" id="furiBtn" onclick="pBox.classList.toggle('hide-furi');this.classList.toggle('on')">あ Furigana</button>
     <button class="btn on" id="gramBtn" onclick="pBox.classList.toggle('show-gram');this.classList.toggle('on')">✨ Highlight Grammar</button>
     <button class="btn" id="trBtn" onclick="pBox.classList.toggle('show-tr');this.classList.toggle('on')">🌐 Show All Translations</button>
-    <button class="btn" onclick="speakAll()">🔊 Listen Passage</button>
+   <button class="btn" id="playBtn" onclick="toggleAudio()">🔊 Listen</button>
+<button class="btn" onclick="stopAudio()">⏹ Stop</button>
   </div>
   <div class="passage show-gram" id="pBox">
     <div class="p-title" id="pTitle"></div>
@@ -126,6 +127,29 @@ function saveW(w, rom, en, bn, btn) {
   btn.textContent = "✓ Saved"; btn.classList.add("on");
 }
 document.addEventListener("click", () => { tip.style.display = "none"; document.querySelectorAll(".jw.sel").forEach(x => x.classList.remove("sel")); });
+function toggleAudio() {
+  if (!("speechSynthesis" in window)) return;
+  if (speechSynthesis.speaking && !speechSynthesis.paused) {
+    speechSynthesis.pause(); playBtn.textContent = "▶ Resume"; return;
+  }
+  if (speechSynthesis.paused) {
+    speechSynthesis.resume(); playBtn.textContent = "⏸ Pause"; return;
+  }
+  stopAudio();
+  const txt = LESSONS[lesSel.value].sents.map(s => s.w.map(x => x[0]).join("")).join(" ");
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = "ja-JP"; u.rate = 0.88;
+  u.onend = u.onerror = () => { playBtn.textContent = "🔊 Listen"; };
+  playBtn.textContent = "⏸ Pause";
+  speechSynthesis.speak(u);
+}
+function stopAudio() {
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (typeof playBtn !== "undefined") playBtn.textContent = "🔊 Listen";
+}
+</script>
+<script src="reading-bank.js"></script>
+<script>
 lesSel.innerHTML = LESSONS.map((l, i) => `<option value="${i}">${l.title}</option>`).join("");
 renderLesson();
 </script>
