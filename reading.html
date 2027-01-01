@@ -2,289 +2,132 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FarhadJP — N5 Reading Practice</title>
+<title>FarhadJP — Lesson-Wise N5 Reading</title>
 <style>
   body{background:#0b0f17;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:16px;line-height:1.6}
   .wrap{max-width:860px;margin:0 auto}
   .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #1e293b;margin-bottom:14px}
   .brand{font-size:1.2rem;font-weight:800;color:#38bdf8;text-decoration:none}
-  .nav-links{display:flex;flex-wrap:wrap;gap:6px}
-  .nbtn{background:#161b26;color:#cbd5e1;border:1px solid #263042;padding:6px 11px;border-radius:8px;text-decoration:none;font-size:0.84rem;font-weight:600;cursor:pointer}
-  .nbtn.act,.pbtn{background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700}
-  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#161b26;border:1px solid #263042;border-radius:12px;padding:10px 12px;margin-bottom:14px}
-  select,textarea,input{background:#0f172a;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 10px;font-size:0.9rem}
-  .p-box{position:relative;background:#161b26;border:1px solid #263042;border-radius:14px;padding:20px 22px;font-size:1.45rem;line-height:2.35;letter-spacing:0.03em;margin-bottom:16px}
-  .jw{display:inline;padding:2px 3px;border-radius:6px;cursor:pointer;transition:background .15s}
-  .jw:hover,.jw.sel{background:#0284c7;color:#fff}
-  #tip{position:absolute;display:none;z-index:50;min-width:230px;max-width:310px;background:#0f172a;border:1.5px solid #38bdf8;border-radius:12px;padding:11px 13px;box-shadow:0 10px 28px rgba(0,0,0,.65);font-size:0.9rem;line-height:1.45}
-  .t-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:6px;margin-bottom:6px}
-  .t-jp{font-size:1.25rem;font-weight:800;color:#fff;cursor:pointer}.t-rom{color:#38bdf8;font-weight:700;font-size:0.92rem}
-  .t-mean{color:#e2e8f0;margin-bottom:6px}.t-bn{color:#4ade80;font-weight:600}
-  .k-list{border-top:1px dashed #334155;padding-top:6px;margin-top:4px;display:flex;flex-direction:column;gap:4px}
-  .k-item{font-size:0.8rem;background:#161b26;padding:4px 7px;border-radius:6px}
-  .k-char{font-weight:800;color:#fbbf24;font-size:0.95rem;margin-right:4px}
-  .sent-card{background:#161b26;border:1px solid #263042;border-radius:12px;padding:12px 15px;margin-bottom:9px}
-  .s-jp{font-size:1.1rem;font-weight:700;color:#fff}.s-rom{font-size:0.86rem;color:#38bdf8;margin:2px 0}
-  .s-en{font-size:0.92rem;color:#e2e8f0}.s-bn{font-size:0.92rem;color:#4ade80;margin-top:2px}
-ruby{ruby-align:center}rt{font-size:0.58em;color:#38bdf8;font-weight:600;letter-spacing:0}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#161b26;border:1px solid #263042;border-radius:12px;padding:10px 12px;margin-bottom:14px}
+  select{background:#0f172a;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 10px;font-size:0.9rem;font-weight:600}
+  .btn{background:#0f172a;color:#cbd5e1;border:1px solid #334155;padding:7px 12px;border-radius:8px;font-size:0.84rem;font-weight:600;cursor:pointer}
+  .btn.on{background:#0284c7;border-color:#38bdf8;color:#fff}
+  .passage{position:relative;background:#161b26;border:1px solid #263042;border-radius:14px;padding:20px 22px;margin-bottom:14px}
+  .p-title{font-size:1.15rem;font-weight:800;color:#38bdf8;margin-bottom:4px}
+  .p-meta{font-size:0.8rem;color:#94a3b8;margin-bottom:14px}
+  .sent{padding:10px 12px;border-radius:10px;border-bottom:1px solid #1e293b;margin-bottom:6px}
+  .s-jp{font-size:1.38rem;line-height:2.35;letter-spacing:0.03em}
+  ruby{ruby-align:center}rt{font-size:0.56em;color:#38bdf8;font-weight:600}
   .hide-furi rt{display:none}
+  .jw{display:inline;padding:2px 3px;border-radius:6px;cursor:pointer}
+  .jw:hover,.jw.sel{background:#0284c7;color:#fff}
+  .show-gram .gram{background:rgba(251,191,36,0.22);border-bottom:2px solid #fbbf24;border-radius:4px;padding:0 2px}
+  .s-tr{display:none;margin-top:6px;padding-top:6px;border-top:1px dashed #334155;font-size:0.9rem}
+  .show-tr .s-tr,.sent.open .s-tr{display:block}
+  .s-rom{color:#38bdf8;font-size:0.84rem}.s-en{color:#e2e8f0}.s-bn{color:#4ade80;font-weight:600}
+  .s-note{color:#fbbf24;font-size:0.82rem;margin-top:4px;background:#0f172a;padding:5px 8px;border-radius:6px}
+  #tip{position:absolute;display:none;z-index:50;min-width:230px;max-width:300px;background:#0f172a;border:1.5px solid #38bdf8;border-radius:12px;padding:11px 13px;box-shadow:0 10px 28px rgba(0,0,0,.7);font-size:0.88rem}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <a class="brand" href="index.html">🇯🇵 FarhadJP</a>
-    <div class="nav-links">
-      <a class="nbtn" href="index.html">N5 Lessons</a>
-      <a class="nbtn act" href="reading.html">📖 Reading</a>
-      <a class="nbtn" href="videos.html">🎬 Videos</a>
-      <a class="nbtn" href="grammar-practice.html">✍ Grammar</a>
-      <a class="nbtn" href="mock-exam.html">🎓 Mock Exam</a>
-      <a class="nbtn" href="roadmap.html">🧭 Roadmap</a>
-    </div>
+  <div class="top"><a class="brand" href="index.html">🇯🇵 FarhadJP</a><nav id="nav-placeholder"></nav></div>
+  <div class="bar">
+    <select id="lesSel" onchange="renderLesson()"></select>
+    <button class="btn on" id="furiBtn" onclick="pBox.classList.toggle('hide-furi');this.classList.toggle('on')">あ Furigana</button>
+    <button class="btn on" id="gramBtn" onclick="pBox.classList.toggle('show-gram');this.classList.toggle('on')">✨ Highlight Grammar</button>
+    <button class="btn" id="trBtn" onclick="pBox.classList.toggle('show-tr');this.classList.toggle('on')">🌐 Show All Translations</button>
+    <button class="btn" onclick="speakAll()">🔊 Listen Passage</button>
   </div>
-  <div class="controls">
-    <select id="topicSel" onchange="pickTopic()"></select>
-    <button class="nbtn pbtn" onclick="nextStory()">✨ New N5 Paragraph</button>
-    <button class="nbtn" onclick="speakWord(all[curIdx].text)">🔊 Listen All</button>
-    <button class="nbtn act" id="furiBtn" onclick="pText.classList.toggle('hide-furi');this.classList.toggle('act')">あ Furigana</button>
-    <button class="nbtn" onclick="pasteBox.style.display=pasteBox.style.display==='none'?'block':'none'">+ Paste Own</button>
+  <div class="passage show-gram" id="pBox">
+    <div class="p-title" id="pTitle"></div>
+    <div class="p-meta" id="pMeta"></div>
+    <div id="pBody"></div>
+    <div id="tip"></div>
   </div>
-  <div id="pasteBox" style="display:none;background:#161b26;border:1px solid #38bdf8;border-radius:12px;padding:12px;margin-bottom:14px">
-    <input id="cTitle" placeholder="Story Title (optional)" style="width:95%;margin-bottom:6px">
-    <textarea id="cText" rows="3" placeholder="Paste any 5-6 line Japanese paragraph here..." style="width:95%;margin-bottom:6px"></textarea>
-    <button class="nbtn pbtn" onclick="addCustom()">Load Paragraph</button>
-  </div>
-  <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:6px">💡 Tap any word to <b>hear pronunciation</b> + see inline <b>Romaji · English · বাংলা · Kanji breakdown</b></div>
-  <div class="p-box" id="pBox"><div id="pText"></div><div id="tip"></div></div>
-  <h4 style="color:#38bdf8;margin:12px 0 8px">Sentence-by-Sentence Meaning (Romaji · English · বাংলা)</h4>
-  <div id="sList"></div>
 </div>
 <script>
-const STORIES = [
-  { cat: "Weekend & Hobbies", title: "Sunday at the Park", text: "今日は日曜日です。私は友達と大きい公園へ行きます。公園で一緒にテニスをします。それから、喫茶店で冷たいコーヒーを飲みます。とても楽しい週末です。" },
-  { cat: "Weekend & Hobbies", title: "Movies & Music", text: "私の趣味は映画を見ることです。土曜日によく日本の映画を見ます。時々、部屋で静かな音楽を聞きます。夜は新しい本を読みます。休みの日はとてもリラックスできます。" },
-  { cat: "Family & Home", title: "My Family", text: "私の家族は四人です。父と母と姉がいます。父は会社員で、毎日忙しいです。母は料理がとても上手です。私たちは東京の小さい家に住んでいます。" },
-  { cat: "Family & Home", title: "My Room & Cat", text: "私の部屋は二階にあります。部屋の窓から綺麗な山が見えます。机の上にパソコンと日本語の本があります。ベッドの下に白い猫がいます。毎日猫と遊びます。" },
-  { cat: "Seasons & Weather", title: "Spring in Japan", text: "日本には四つの季節があります。春はとても暖かいです。公園にピンクの桜が咲きます。みんな桜の下でお弁当を食べます。私は春が一番好きです。" },
-  { cat: "Seasons & Weather", title: "Rainy Day", text: "今日は朝から雨が降っています。空は暗くて、少し寒いです。私は青い傘を持って駅まで歩きます。電車の中は人がたくさんいます。早く晴れてほしいです。" },
-  { cat: "Short Stories", title: "The Lost Wallet", text: "昨日、田中さんは駅で黒い財布を拾いました。財布の中に一万円と写真がありました。田中さんはすぐに交番へ行きました。警察官は親切にありがとうございましたと言いました。田中さんはとても嬉しい気持ちになりました。" },
-  { cat: "Short Stories", title: "First Sushi Restaurant", text: "先週、私は初めて寿司屋へ行きました。お店の中は明るくて綺麗でした。私はマグロと卵の寿司を注文しました。とても美味しくて、たくさん食べました。また来週も行きたいです。" }
+const LESSONS = [
+  { les: 1, title: "Lesson 1: Introductions (〜は〜です)", gram: "は / です / も / の",
+    sents: [
+      { w: [["私","わたし","I","আমি"],["は","wa","topic",""],["ミラー","Miraa","Miller","মিলার"],["です","desu","am","হই",1],["。","","",""]],
+        rom: "Watashi wa Miraa desu.", en: "I am Miller.", bn: "আমি মিলার।", note: "N1 は N2 です introduces your name or identity." },
+      { w: [["私","わたし","I","আমি"],["は","wa","topic",""],["会社員","かいしゃいん","company employee","কোম্পানি কর্মচারী"],["です","desu","am","হই",1],["。","","",""]],
+        rom: "Watashi wa kaishain desu.", en: "I am a company employee.", bn: "আমি একজন কোম্পানি কর্মচারী।", note: "Japanese does not use articles like 'a' or 'an'." },
+      { w: [["サントスさん","Santosu-san","Mr. Santos","সান্তোস সাহেব"],["も","mo","also","ও",1],["会社員","かいしゃいん","company employee","কোম্পানি কর্মচারী"],["です","desu","is","হন"],["。","","",""]],
+        rom: "Santos-san mo kaishain desu.", en: "Mr. Santos is also a company employee.", bn: "সান্তোস সাহেবও একজন কোম্পানি কর্মচারী।", note: "も replaces は to mean 'also' or 'too'." },
+      { w: [["あの人","あのひと","that person","ওই ব্যক্তি"],["は","wa","topic",""],["IMC","IMC","IMC","আইএমসি"],["の","no","of ('s)","এর",1],["社員","しゃいん","employee","কর্মী"],["です","desu","is","হন"],["。","","",""]],
+        rom: "Ano hito wa IMC no shain desu.", en: "That person is an employee of IMC.", bn: "ওই ব্যক্তি আইএমসি-র কর্মী।", note: "N1 の N2 connects two nouns (affiliation or possession)." }
+    ]
+  },
+  { les: 2, title: "Lesson 2: Demonstratives (これ・それ・あれ)", gram: "これ / それ / この〜",
+    sents: [
+      { w: [["これ","kore","this","এটা",1],["は","wa","topic",""],["私","わたし","my","আমার"],["の","no","'s","এর"],["辞書","じしょ","dictionary","অভিধান"],["です","desu","is","হয়"],["。","","",""]],
+        rom: "Kore wa watashi no jisho desu.", en: "This is my dictionary.", bn: "এটা আমার অভিধান।", note: "これ stands alone as a noun for something near the speaker." },
+      { w: [["この","kono","this (+ noun)","এই",1],["傘","かさ","umbrella","ছাতা"],["は","wa","topic",""],["あなた","anata","your","তোমার"],["の","no","one ('s)","এর"],["ですか","desu ka","is it?","কি"],["。","","",""]],
+        rom: "Kono kasa wa anata no desu ka.", en: "Is this umbrella yours?", bn: "এই ছাতাটা কি তোমার?", note: "この must always be followed directly by a noun." },
+      { w: [["いいえ","iie","no","না"],["、","","",""],["それ","sore","that","ওটা",1],["は","wa","topic",""],["田中さん","たなかさん","Mr. Tanaka","তানাকা সাহেব"],["の","no","'s","এর"],["傘","かさ","umbrella","ছাতা"],["です","desu","is","হয়"],["。","","",""]],
+        rom: "Iie, sore wa Tanaka-san no kasa desu.", en: "No, that is Mr. Tanaka's umbrella.", bn: "না, ওটা তানাকা সাহেবের ছাতা।", note: "それ refers to something close to the listener." }
+    ]
+  },
+  { les: 3, title: "Lesson 3: Places & Floors (ここ・そこ・あそこ)", gram: "ここ / どこ / 〜階",
+    sents: [
+      { w: [["ここ","koko","here","এখানে",1],["は","wa","topic",""],["デパート","depaato","department store","ডিপার্টমেন্ট স্টোর"],["です","desu","is","হয়"],["。","","",""]],
+        rom: "Koko wa depaato desu.", en: "This place is a department store.", bn: "এটা একটা ডিপার্টমেন্ট স্টোর।", note: "ここ・そこ・あそこ indicate places instead of objects." },
+      { w: [["靴","くつ","shoes","জুতো"],["の","no","of","এর"],["売り場","うりば","department/counter","বিভাগ"],["は","wa","topic",""],["どこ","doko","where","কোথায়",1],["ですか","desu ka","is it?","আছে"],["。","","",""]],
+        rom: "Kutsu no uriba wa doko desu ka.", en: "Where is the shoe department?", bn: "জুতোর বিভাগ কোথায়?", note: "どこ asks 'where' for locations." },
+      { w: [["三階","さんがい","3rd floor","৩য় তলা",1],["です","desu","is","আছে"],["。","","",""],["エレベーター","erebeetaa","elevator","লিফট"],["は","wa","topic",""],["あそこ","asoko","over there","ওখানে",1],["です","desu","is","আছে"],["。","","",""]],
+        rom: "San-gai desu. Erebeetaa wa asoko desu.", en: "It is on the 3rd floor. The elevator is over there.", bn: "৩য় তলায়। লিফট ওই যে ওখানে।", note: "Notice 3rd floor is pronounced san-gai (voiced 'g')." }
+    ]
+  },
+  { les: 4, title: "Lesson 4: Time & Daily Verbs (〜時・〜ます)", gram: "〜時に / 〜から〜まで / 〜ました",
+    sents: [
+      { w: [["私","わたし","I","আমি"],["は","wa","topic",""],["毎日","まいにち","every day","প্রতিদিন"],["六時","ろくじ","6 o'clock","৬টায়"],["に","ni","at (time)","এ",1],["起きます","おきます","wake up","ঘুম থেকে উঠি",1],["。","","",""]],
+        rom: "Watashi wa mainichi roku-ji ni okimasu.", en: "I wake up at 6 o'clock every day.", bn: "আমি প্রতিদিন ৬টায় ঘুম থেকে উঠি।", note: "Particle に marks specific clock times." },
+      { w: [["勉強","べんきょう","study","পড়াশোনা"],["は","wa","topic",""],["九時","くじ","9 o'clock","৯টা"],["から","kara","from","থেকে",1],["十二時","じゅうにじ","12 o'clock","১২টা"],["まで","made","until","পর্যন্ত",1],["です","desu","is","হয়"],["。","","",""]],
+        rom: "Benkyou wa ku-ji kara juu-ni-ji made desu.", en: "Study is from 9:00 until 12:00.", bn: "পড়াশোনা ৯টা থেকে ১২টা পর্যন্ত।", note: "〜から〜まで marks starting and ending points." },
+      { w: [["昨日","きのう","yesterday","গতকাল"],["の","no","'s","এর"],["夜","よる","night","রাত"],["十時","じゅうじ","10 o'clock","১০টায়"],["に","ni","at","এ"],["寝ました","ねました","slept","ঘুমিয়েছিলাম",1],["。","","",""]],
+        rom: "Kinou no yoru juu-ji ni nemashita.", en: "Last night I went to sleep at 10 o'clock.", bn: "গতকাল রাত ১০টায় ঘুমিয়েছিলাম।", note: "〜ました is the polite past tense of 〜ます." }
+    ]
+  },
+  { les: 5, title: "Lesson 5: Movement & Transport (行きます・来ます)", gram: "へ / で (transport) / と (person)",
+    sents: [
+      { w: [["日曜日","にちようび","Sunday","রবিবার"],["私","わたし","I","আমি"],["は","wa","topic",""],["友達","ともだち","friend","বন্ধু"],["と","to","with","সাথে",1],["京都","きょうと","Kyoto","কিয়োটো"],["へ","e","to (direction)","তে",1],["行きます","いきます","go","যাব",1],["。","","",""]],
+        rom: "Nichiyoubi watashi wa tomodachi to Kyouto e ikimasu.", en: "On Sunday I will go to Kyoto with my friend.", bn: "রবিবার আমি বন্ধুর সাথে কিয়োটো যাব।", note: "へ (pronounced 'e') marks destination; と marks who you go with." },
+      { w: [["新幹線","しんかんせん","bullet train","বুলেট ট্রেন"],["で","de","by (means)","এ করে",1],["行きます","いきます","go","যাব"],["。","","",""]],
+        rom: "Shinkansen de ikimasu.", en: "I will go by bullet train.", bn: "বুলেট ট্রেনে যাব।", note: "Particle で marks the mode of transportation." },
+      { w: [["来週","らいしゅう","next week","আগামী সপ্তাহে"],["の","no","'s","এর"],["月曜日","げつようび","Monday","সোমবার"],["に","ni","on","এ"],["東京","とうきょう","Tokyo","টোকিও"],["へ","e","to","তে"],["帰ります","かえります","return","ফিরে আসব",1],["。","","",""]],
+        rom: "Raishuu no getsuyoubi ni Toukyou e kaerimasu.", en: "I will return to Tokyo next Monday.", bn: "আগামী সোমবার টোকিও ফিরে আসব।", note: "帰ります means returning home or to one's base." }
+    ]
+  }
 ];
-let custom = JSON.parse(localStorage.getItem("fjp_read_v1") || "[]"), all = [...STORIES, ...custom], curIdx = 0;
-const cache = JSON.parse(localStorage.getItem("fjp_rcache_v1") || "{}");
-const G_EN = "https://" + "translate." + "googleapis.com" + "/translate_a/single?client=gtx&sl=ja&tl=en&dt=t&dt=rm&q=";
-const G_BN = "https://" + "translate." + "googleapis.com" + "/translate_a/single?client=gtx&sl=ja&tl=bn&dt=t&q=";
-const J_URL = "https://" + "jotoba." + "de/api/search/words";
-const J_KANJI = "https://" + "jotoba." + "de/api/search/kanji";
-const KM = {きゃ:"kya",きゅ:"kyu",きょ:"kyo",しゃ:"sha",しゅ:"shu",しょ:"sho",ちゃ:"cha",ちゅ:"chu",ちょ:"cho",にゃ:"nya",にゅ:"nyu",にょ:"nyo",ひゃ:"hya",ひゅ:"hyu",ひょ:"hyo",みゃ:"mya",みゅ:"myu",みょ:"myo",りゃ:"rya",りゅ:"ryu",りょ:"ryo",ぎゃ:"gya",ぎゅ:"gyu",ぎょ:"gyo",じゃ:"ja",じゅ:"ju",じょ:"jo",びゃ:"bya",びゅ:"byu",びょ:"byo",ぴゃ:"pya",ぴゅ:"pyu",ぴょ:"pyo",あ:"a",い:"i",う:"u",え:"e",お:"o",か:"ka",き:"ki",く:"ku",け:"ke",こ:"ko",さ:"sa",し:"shi",す:"su",せ:"se",そ:"so",た:"ta",ち:"chi",つ:"tsu",て:"te",と:"to",な:"na",に:"ni",ぬ:"nu",ね:"ne",の:"no",は:"ha",ひ:"hi",ふ:"fu",へ:"he",ほ:"ho",ま:"ma",み:"mi",む:"mu",め:"me",も:"mo",や:"ya",ゆ:"yu",よ:"yo",ら:"ra",り:"ri",る:"ru",れ:"re",ろ:"ro",わ:"wa",を:"o",ん:"n",が:"ga",ぎ:"gi",ぐ:"gu",げ:"ge",ご:"go",ざ:"za",じ:"ji",ず:"zu",ぜ:"ze",ぞ:"zo",だ:"da",ぢ:"ji",づ:"zu",で:"de",ど:"do",ば:"ba",び:"bi",ぶ:"bu",べ:"be",ぼ:"bo",ぱ:"pa",ぴ:"pi",ぷ:"pu",ぺ:"pe",ぽ:"po","。":".","、":",","！":"!","？":"?"};
-function toRom(t){let s=t.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)),r="";for(let i=0;i<s.length;i++){const c=s[i],n=s.slice(i,i+2);if(c==="っ"){const nx=KM[s.slice(i+1,i+3)]||KM[s[i+1]]||"";r+=nx?nx[0]:"";continue}if(c==="ー"){r+=r.slice(-1);continue}if(KM[n]){r+=KM[n];i++;continue}r+=KM[c]!==undefined?KM[c]:c}return r}
-function speakWord(w){if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang="ja-JP";u.rate=0.9;speechSynthesis.speak(u)}}
-async function trText(txt){
-  if(cache[txt])return cache[txt];
-  const [ge,gb]=await Promise.all([fetch(G_EN+encodeURIComponent(txt)).then(r=>r.json()).catch(()=>null),fetch(G_BN+encodeURIComponent(txt)).then(r=>r.json()).catch(()=>null)]);
-  const en=Array.isArray(ge?.[0])?ge[0].map(x=>x?.[0]||"").join("").trim():"";
-  const bn=Array.isArray(gb?.[0])?gb[0].map(x=>x?.[0]||"").join("").trim():"";
-  let rom=Array.isArray(ge?.[0])?ge[0].map(x=>x?.[3]||x?.[2]||"").join(" ").trim():"";
-  if(!rom||/[\u4E00-\u9FAF]/.test(rom))rom=toRom(txt);
-  const out={en,bn,rom};if(en||bn){cache[txt]=out;localStorage.setItem("fjp_rcache_v1",JSON.stringify(cache))}return out;
+let savedWords = JSON.parse(localStorage.getItem("fjp_saved_words_v1") || "[]");
+function speak(t) { if ("speechSynthesis" in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "ja-JP"; u.rate = 0.9; speechSynthesis.speak(u); } }
+function speakAll() { speak(LESSONS[lesSel.value].sents.map(s => s.w.map(x => x[0]).join("")).join("")); }
+function fmtRuby(jp, rd) { return /[\u4E00-\u9FAF]/.test(jp) && rd ? `<ruby>${jp}<rt>${rd}</rt></ruby>` : jp; }
+function renderLesson() {
+  tip.style.display = "none"; const L = LESSONS[lesSel.value || 0];
+  pTitle.textContent = L.title; pMeta.textContent = `Target Grammar: ${L.gram} · Tap any word for meaning or tap a sentence row for translation & notes`;
+  pBody.innerHTML = L.sents.map((s, si) => {
+    const words = s.w.map((x, wi) => x[2] ? `<span class="jw ${x[4] ? 'gram' : ''}" onclick="showTip(event,this,${si},${wi})">${fmtRuby(x[0], x[1])}</span>` : x[0]).join("");
+    return `<div class="sent" onclick="this.classList.toggle('open')"><div class="s-jp">${words}</div><div class="s-tr"><div class="s-rom">${s.rom}</div><div class="s-en">${s.en}</div><div class="s-bn">${s.bn}</div><div class="s-note">💡 ${s.note}</div></div></div>`;
+  }).join("");
 }
-async function getWordInfo(w){
-  if(cache["w_"+w])return cache["w_"+w];
-  const [tr,jr]=await Promise.all([trText(w),fetch(J_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:w,language:"English",no_english:false})}).then(r=>r.json()).catch(()=>null)]);
-  const top=jr?.words?.[0],kana=top?.reading?.kana||"",rom=kana?toRom(kana):tr.rom,en=top?.senses?.[0]?.glosses?.slice(0,2).join(", ")||tr.en||"—",bn=tr.bn||"—";
-  const ks=[...new Set([...w].filter(c=>/[\u4E00-\u9FAF]/.test(c)))];
-  const kInfo=await Promise.all(ks.map(async k=>{const kr=await fetch(J_KANJI,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:k,language:"English",no_english:false})}).then(r=>r.json()).catch(()=>null);const kd=kr?.kanji?.[0],ken=kd?.meanings?.slice(0,2).join(", ")||"",kbn=(await trText(ken||k)).bn||"",krom=kd?.onyomi?.[0]?toRom(kd.onyomi[0]):(kd?.kunyomi?.[0]?toRom(kd.kunyomi[0].split(".")[0]):"");return{k,krom,ken,kbn}}));
-  const out={rom,en,bn,kInfo};cache["w_"+w]=out;localStorage.setItem("fjp_rcache_v1",JSON.stringify(cache));return out;
+function showTip(e, el, si, wi) {
+  e.stopPropagation(); document.querySelectorAll(".jw.sel").forEach(x => x.classList.remove("sel")); el.classList.add("sel");
+  const w = LESSONS[lesSel.value].sents[si].w[wi]; speak(w[0]);
+  const r = el.getBoundingClientRect(), br = pBox.getBoundingClientRect();
+  tip.style.display = "block"; tip.style.top = (r.bottom - br.top + 6) + "px"; tip.style.left = Math.min(Math.max(8, r.left - br.left), br.width - 250) + "px";
+  const isSaved = savedWords.some(x => x.w === w[0]);
+  tip.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:5px;margin-bottom:5px"><b style="font-size:1.15rem;color:#fff">${w[0]} 🔊</b><span style="color:#38bdf8;font-weight:700">${w[1]}</span></div><div style="color:#e2e8f0">${w[2]}</div><div style="color:#4ade80;font-weight:600;margin:3px 0 7px">${w[3] || "—"}</div><button class="btn ${isSaved ? 'on' : ''}" onclick="event.stopPropagation();saveW('${w[0]}','${w[1]}','${w[2]}','${w[3]}',this)">${isSaved ? '✓ Saved' : '+ Save Flashcard'}</button>`;
 }
-function fillSel(){topicSel.innerHTML=all.map((s,i)=>`<option value="${i}">${s.cat}: ${s.title}</option>`).join("");topicSel.value=curIdx}
-function pickTopic(){curIdx=parseInt(topicSel.value)||0;renderStory()}
-function nextStory(){curIdx=(curIdx+1)%all.length;topicSel.value=curIdx;renderStory()}
-function addCustom(){const txt=cText.value.trim();if(!txt)return;custom.push({cat:"My Custom",title:cTitle.value.trim()||"Custom Story "+(custom.length+1),text:txt});localStorage.setItem("fjp_read_v1",JSON.stringify(custom));all=[...STORIES,...custom];curIdx=all.length-1;fillSel();renderStory();pasteBox.style.display="none";cText.value=""}
-async function renderStory(){
-  tip.style.display="none";const st=all[curIdx];pText.innerHTML="";
-  const segs=typeof Intl!=="undefined"&&Intl.Segmenter?Array.from(new Intl.Segmenter("ja",{granularity:"word"}).segment(st.text)):[{segment:st.text,isWordLike:true}];
-  segs.forEach(s=>{const sp=document.createElement("span");sp.textContent=s.segment;if(s.isWordLike){sp.className="jw";sp.onclick=e=>showTip(e,sp,s.segment)}pText.appendChild(sp)});
-  const sents=st.text.split(/(?<=[。！？])/).map(x=>x.trim()).filter(Boolean);
-  sList.innerHTML=sents.map(s=>`<div class="sent-card"><div class="s-jp">${s}</div><div class="s-rom">Loading Romaji...</div><div class="s-en"></div><div class="s-bn"></div></div>`).join("");
-  const cards=sList.querySelectorAll(".sent-card");
-  sents.forEach(async(s,i)=>{const r=await trText(s);if(cards[i]){cards[i].querySelector(".s-rom").textContent=r.rom;cards[i].querySelector(".s-en").textContent=r.en;cards[i].querySelector(".s-bn").textContent=r.bn}});
+function saveW(w, rom, en, bn, btn) {
+  if (!savedWords.some(x => x.w === w)) { savedWords.push({ w, rom, en, bn }); localStorage.setItem("fjp_saved_words_v1", JSON.stringify(savedWords)); }
+  btn.textContent = "✓ Saved"; btn.classList.add("on");
 }
-async function showTip(e,el,w){
-  e.stopPropagation();speakWord(w);document.querySelectorAll(".jw.sel").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");
-  const r=el.getBoundingClientRect(),br=pBox.getBoundingClientRect();
-  tip.style.display="block";tip.style.top=(r.bottom-br.top+6)+"px";tip.style.left=Math.min(Math.max(8,r.left-br.left),br.width-260)+"px";
-  tip.innerHTML=`<div class="t-head"><span class="t-jp">${w} 🔊</span><span class="t-rom">...</span></div><div>Loading meaning...</div>`;
-  const info=await getWordInfo(w);
-  const kHtml=info.kInfo.length?`<div class="k-list">${info.kInfo.map(k=>`<div class="k-item"><span class="k-char">${k.k}</span> <span style="color:#38bdf8">${k.krom}</span> · ${k.ken} · <span style="color:#4ade80">${k.kbn}</span></div>`).join("")}</div>`:"";
-  tip.innerHTML=`<div class="t-head"><span class="t-jp" onclick="event.stopPropagation();speakWord('${w}')">${w} 🔊</span><span class="t-rom">${info.rom}</span></div><div class="t-mean">${info.en}</div><div class="t-bn">${info.bn}</div>${kHtml}`;
-}
-document.addEventListener("click",()=>{tip.style.display="none";document.querySelectorAll(".jw.sel").forEach(x=>x.classList.remove("sel"))});
-let savedWords = JSON.parse(localStorage.getItem("fjp_saved_words_v1") || "[]"), qIdx = 0, qFlip = false;
-function saveCurWord(w, rom, en, bn) {
-  if (!savedWords.some(x => x.w === w)) {
-    savedWords.push({ w, rom, en, bn });
-    localStorage.setItem("fjp_saved_words_v1", JSON.stringify(savedWords));
-  }
-  const btn = document.getElementById("saveWBtn");
-  if (btn) { btn.textContent = "✓ Saved"; btn.style.background = "#16a34a"; }
-  updateSavedCount();
-}
-function updateSavedCount() {
-  let b = document.getElementById("quizOpenBtn");
-  if (!b) {
-    b = document.createElement("button"); b.id = "quizOpenBtn"; b.className = "nbtn";
-    b.onclick = toggleQuizBox; document.querySelector(".controls").appendChild(b);
-  }
-  b.textContent = `🗂 Flashcards (${savedWords.length})`;
-}
-function toggleQuizBox() {
-  let box = document.getElementById("quizBox");
-  if (!box) {
-    box = document.createElement("div"); box.id = "quizBox";
-    box.style.cssText = "display:none;background:#161b26;border:1.5px solid #38bdf8;border-radius:14px;padding:16px;margin-bottom:14px;text-align:center";
-    document.getElementById("pBox").before(box);
-  }
-  box.style.display = box.style.display === "none" ? "block" : "none";
-  if (box.style.display === "block") { qIdx = 0; qFlip = false; renderQuiz(); }
-}
-function renderQuiz() {
-  const box = document.getElementById("quizBox");
-  if (!savedWords.length) { box.innerHTML = `<p style="color:#94a3b8;margin:6px 0">No saved words yet! Tap any word in the story and click <b>+ Save</b>.</p>`; return; }
-  const item = savedWords[qIdx % savedWords.length];
-  box.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:0.82rem;color:#94a3b8">
-      <span>Card ${(qIdx % savedWords.length) + 1} of ${savedWords.length}</span>
-      <button class="nbtn" style="padding:3px 8px;font-size:0.75rem" onclick="savedWords.splice(${qIdx % savedWords.length},1);localStorage.setItem('fjp_saved_words_v1',JSON.stringify(savedWords));updateSavedCount();renderQuiz()">🗑 Delete</button>
-    </div>
-    <div onclick="qFlip=!qFlip;renderQuiz()" style="background:#0f172a;border:1px solid #334155;border-radius:12px;padding:22px 14px;cursor:pointer;margin-bottom:10px">
-      <div style="font-size:2rem;font-weight:800;color:#fff">${item.w}</div>
-      ${qFlip ? `<div style="color:#38bdf8;font-weight:700;margin-top:6px">${item.rom}</div><div style="color:#e2e8f0;margin-top:4px">${item.en}</div><div style="color:#4ade80;font-weight:600;margin-top:2px">${item.bn}</div>` : `<div style="color:#64748b;font-size:0.82rem;margin-top:8px">👆 Tap card to flip</div>`}
-    </div>
-    <div>
-      <button class="nbtn" onclick="speakWord('${item.w}')">🔊 Listen</button>
-      <button class="nbtn pbtn" onclick="qFlip=!qFlip;renderQuiz()">Flip</button>
-      <button class="nbtn" onclick="qIdx++;qFlip=false;renderQuiz()">Next ➡</button>
-    </div>`;
-}
-function fillSel(){topicSel.innerHTML=all.map((s,i)=>`<option value="${i}">${s.cat}: ${s.title}</option>`).join("");topicSel.value=curIdx}
-function pickTopic(){curIdx=parseInt(topicSel.value)||0;renderStory()}
-const BANK = {
-  "Weekend & Hobbies": [
-    ["今日は土曜日です。","明日は日曜日です。","週末は学校がありません。"],
-    ["私は友達と大きい公園へ行きます。","私は一人で図書館へ行きます。","私は駅前の喫茶店へ行きます。","私は新しい映画館へ行きます。"],
-    ["そこで一緒にテニスをします。","静かな席で日本語の本を読みます。","面白い日本の映画を見ます。","友達とたくさん話します。"],
-    ["それから、冷たいコーヒーを飲みます。","お昼に美味しいラーメンを食べます。","帰りにスーパーで果物を買います。","駅の近くで写真を撮ります。"],
-    ["とても楽しい週末です。","休みの日はとてもリラックスできます。","また来週も行きたいです。"]
-  ],
-  "Family & Home": [
-    ["私の家族は四人です。","私の家族は五人です。","私たちは東京の小さい家に住んでいます。"],
-    ["父は会社員で、毎日忙しいです。","母は料理がとても上手です。","兄は大学生で、英語を勉強しています。","姉は病院で働いています。"],
-    ["私の部屋は二階にあります。","部屋の窓から綺麗な山が見えます。","庭に小さい木と花があります。"],
-    ["机の上にパソコンと辞書があります。","ベッドの下に白い猫がいます。","毎日家族と晩ご飯を食べます。"],
-    ["私は家族が大好きです。","毎日とても賑やかで楽しいです。","休みの日は家でゆっくり休みます。"]
-  ],
-  "Seasons & Weather": [
-    ["日本には四つの季節があります。","今日は朝からいい天気です。","今日は朝から雨が降っています。","今日は少し風が強いです。"],
-    ["春はとても暖かくて綺麗です。","夏は暑くて、海へ行く人が多いです。","秋は涼しくて、山の葉が赤くなります。","冬は寒くて、時々雪が降ります。"],
-    ["公園にピンクの桜が咲きます。","私は青い傘を持って駅まで歩きます。","空は暗くて、少し寒いです。","冷たいジュースが飲みたくなります。"],
-    ["みんな桜の下でお弁当を食べます。","電車の中は人がたくさんいます。","友達と公園を散歩します。"],
-    ["私はこの季節が一番好きです。","早く晴れてほしいです。","明日はもっと暖かくなるでしょう。"]
-  ]
-};
-const EXTRA_SHORT = [
-  { title: "The Forgotten Umbrella", text: "今朝、山田さんは電車の中に青い傘を忘れました。駅に着いてから気がつきました。すぐに駅員さんに聞きました。駅員さんは親切に探してくれました。十分後に傘が見つかって、山田さんはとても安心しました。" },
-  { title: "A Present for Mother", text: "昨日、私はデパートで母の誕生日プレゼントを探しました。綺麗なスカーフと美味しいお菓子を見ました。少し迷いましたが、ピンクのスカーフを買いました。家に帰って母に渡しました。母はとても喜んでくれました。" },
-  { title: "The New Cat", text: "先月、私の家に小さい白い猫が来ました。最初は少し怖がっていましたが、今はとても元気です。毎日ミルクを飲んで、よく寝ます。私が学校から帰ると、玄関まで走ってきます。毎日がとても楽しくなりました。" },
-  { title: "Wrong Train", text: "日曜日、私は友達に会うために新宿へ行きました。でも、間違えて反対の電車に乗りました。次の駅で降りて、急いで乗り換えました。十分遅れましたが、友達は笑顔で待っていました。それから一緒に楽しく昼ご飯を食べました。" },
-  { title: "Cooking Curry", text: "今日の晩ご飯は私が作りました。スーパーで肉とじゃがいもと人参を買いました。台所で野菜を切って、美味しいカレーを作りました。家族みんなで一緒に食べました。父も母もとても美味しいと言ってくれました。" }
-];
-let shortIdx = 0;
-function nextStory() {
-  const curCat = all[curIdx]?.cat || "Weekend & Hobbies";
-  if (curCat === "Short Stories") {
-    const pick = EXTRA_SHORT[shortIdx % EXTRA_SHORT.length];
-    shortIdx++;
-    if (!all.some(x => x.title === pick.title)) {
-      all.push({ cat: "Short Stories", title: pick.title, text: pick.text });
-      curIdx = all.length - 1;
-    } else {
-      curIdx = all.findIndex(x => x.title === pick.title);
-    }
-    fillSel(); renderStory(); return;
-  }
-  const pool = BANK[curCat] || BANK["Weekend & Hobbies"];
-  const text = pool.map(arr => arr[Math.floor(Math.random() * arr.length)]).join("");
-  const num = all.filter(x => x.cat === curCat).length + 1;
-  all.push({ cat: curCat, title: `${curCat} #${num}`, text });
-  curIdx = all.length - 1; fillSel(); renderStory();
-}
-function addCustom(){const txt=cText.value.trim();if(!txt)return;custom.push({cat:"My Custom",title:cTitle.value.trim()||"Custom Story "+(custom.length+1),text:txt});localStorage.setItem("fjp_read_v1",JSON.stringify(custom));all=[...STORIES,...custom];curIdx=all.length-1;fillSel();renderStory();pasteBox.style.display="none";cText.value=""}
-function smartWords(txt) {
-  const raw = typeof Intl !== "undefined" && Intl.Segmenter
-    ? Array.from(new Intl.Segmenter("ja", { granularity: "word" }).segment(txt))
-    : [{ segment: txt, isWordLike: true }];
-  const out = [];
-  const PART = /^(は|が|を|に|で|へ|と|も|の|か|よ|ね|や|から|まで|より)$/;
-  const SUF = /^(ます|まし|ませ|ました|ません|ませんでした|たい|たかった|て|で|た|だ|ない|なかった|です|でした|でし|ましょう|ませんか|ている|ています|ていた|ていました|てきます|てきました|く|くて|かった|っ|ん|き|い|べ|み|り|え|し|ち|ぎ|び|がっ|がって)$/;
-  for (let i = 0; i < raw.length; i++) {
-    let cur = { segment: raw[i].segment, isWordLike: raw[i].isWordLike };
-    while (cur.isWordLike && i + 1 < raw.length && raw[i + 1].isWordLike && !PART.test(raw[i + 1].segment) && (SUF.test(raw[i + 1].segment) || (/[\u4E00-\u9FAF]/.test(cur.segment) && /^[\u3041-\u3096]{1,2}$/.test(raw[i + 1].segment)))) {
-      cur.segment += raw[++i].segment;
-    }
-    out.push(cur);
-  }
-  return out;
-}
-function toRuby(w, kana) {
-  if (!kana || !/[\u4E00-\u9FAF]/.test(w)) return w;
-  let t = w.length - 1, k = kana.length - 1;
-  while (t >= 0 && k >= 0 && w[t] === kana[k] && !/[\u4E00-\u9FAF]/.test(w[t])) { t--; k--; }
-  const stem = w.slice(0, t + 1), tail = w.slice(t + 1), read = kana.slice(0, k + 1);
-  return read ? `<ruby>${stem}<rt>${read}</rt></ruby>${tail}` : w;
-}
-async function renderStory() {
-  tip.style.display = "none"; const st = all[curIdx]; pText.innerHTML = "";
-  const segs = smartWords(st.text);
-  segs.forEach(s => {
-    const sp = document.createElement("span");
-    sp.textContent = s.segment;
-    if (s.isWordLike) {
-      sp.className = "jw";
-      sp.onclick = e => showTip(e, sp, s.segment);
-      if (/[\u4E00-\u9FAF]/.test(s.segment)) {
-        fetch(J_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: s.segment, language: "English", no_english: false }) })
-          .then(r => r.json()).then(jr => {
-            const kana = jr?.words?.[0]?.reading?.kana;
-            if (kana) sp.innerHTML = toRuby(s.segment, kana);
-          }).catch(() => {});
-      }
-    }
-    pText.appendChild(sp);
-  });
-  const sents = st.text.split(/(?<=[。！？])/).map(x => x.trim()).filter(Boolean);
-  sList.innerHTML = sents.map(s => `<div class="sent-card"><div class="s-jp">${s}</div><div class="s-rom">Loading Romaji...</div><div class="s-en"></div><div class="s-bn"></div></div>`).join("");
-  const cards = sList.querySelectorAll(".sent-card");
-  sents.forEach(async (s, i) => {
-    const r = await trText(s);
-    if (cards[i]) {
-      cards[i].querySelector(".s-rom").textContent = r.rom;
-      cards[i].querySelector(".s-en").textContent = r.en;
-      cards[i].querySelector(".s-bn").textContent = r.bn;
-    }
-  });
-}
-async function showTip(e,el,w){
-  e.stopPropagation();speakWord(w);document.querySelectorAll(".jw.sel").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");
-  const r=el.getBoundingClientRect(),br=pBox.getBoundingClientRect();
-  tip.style.display="block";tip.style.top=(r.bottom-br.top+6)+"px";tip.style.left=Math.min(Math.max(8,r.left-br.left),br.width-260)+"px";
-  tip.innerHTML=`<div class="t-head"><span class="t-jp">${w} 🔊</span><span class="t-rom">...</span></div><div>Loading meaning...</div>`;
-  const info=await getWordInfo(w),isSaved=savedWords.some(x=>x.w===w);
-  const kHtml=info.kInfo.length?`<div class="k-list">${info.kInfo.map(k=>`<div class="k-item"><span class="k-char">${k.k}</span> <span style="color:#38bdf8">${k.krom}</span> · ${k.ken} · <span style="color:#4ade80">${k.kbn}</span></div>`).join("")}</div>`:"";
-  tip.innerHTML=`<div class="t-head"><span class="t-jp" onclick="event.stopPropagation();speakWord('${w}')">${w} 🔊</span><span class="t-rom">${info.rom}</span><button id="saveWBtn" class="nbtn pbtn" style="padding:3px 8px;font-size:0.75rem" onclick="event.stopPropagation();saveCurWord('${w}','${info.rom.replace(/'/g,"")}','${info.en.replace(/'/g,"")}','${info.bn.replace(/'/g,"")}')">${isSaved?"✓ Saved":"+ Save"}</button></div><div class="t-mean">${info.en}</div><div class="t-bn">${info.bn}</div>${kHtml}`;
-}
-document.addEventListener("click",()=>{tip.style.display="none";document.querySelectorAll(".jw.sel").forEach(x=>x.classList.remove("sel"))});
-updateSavedCount();fillSel();renderStory();
+document.addEventListener("click", () => { tip.style.display = "none"; document.querySelectorAll(".jw.sel").forEach(x => x.classList.remove("sel")); });
+lesSel.innerHTML = LESSONS.map((l, i) => `<option value="${i}">${l.title}</option>`).join("");
+renderLesson();
 </script>
 <script src="brand.js"></script>
 </body>
