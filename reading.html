@@ -16,7 +16,8 @@
   .p-title{font-size:1.15rem;font-weight:800;color:#38bdf8;margin-bottom:4px}
   .p-meta{font-size:0.8rem;color:#94a3b8;margin-bottom:14px}
   .sent{padding:10px 12px;border-radius:10px;border-bottom:1px solid #1e293b;margin-bottom:6px}
-  .s-jp{font-size:1.38rem;line-height:2.35;letter-spacing:0.03em}
+ .s-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .s-jp{font-size:1.38rem;line-height:2.35;letter-spacing:0.03em;flex:1}
   ruby{ruby-align:center}rt{font-size:0.56em;color:#38bdf8;font-weight:600}
   .hide-furi rt{display:none}
   .jw{display:inline;padding:2px 3px;border-radius:6px;cursor:pointer}
@@ -111,7 +112,8 @@ function renderLesson() {
   pTitle.textContent = L.title; pMeta.textContent = `Target Grammar: ${L.gram} · Tap any word for meaning or tap a sentence row for translation & notes`;
   pBody.innerHTML = L.sents.map((s, si) => {
     const words = s.w.map((x, wi) => x[2] ? `<span class="jw ${x[4] ? 'gram' : ''}" onclick="showTip(event,this,${si},${wi})">${fmtRuby(x[0], x[1])}</span>` : x[0]).join("");
-    return `<div class="sent" onclick="this.classList.toggle('open')"><div class="s-jp">${words}</div><div class="s-tr"><div class="s-rom">${s.rom}</div><div class="s-en">${s.en}</div><div class="s-bn">${s.bn}</div><div class="s-note">💡 ${s.note}</div></div></div>`;
+const plain = s.w.map(x => x[0]).join("");
+    return `<div class="sent" onclick="this.classList.toggle('open')"><div class="s-row"><div class="s-jp">${words}</div><button class="btn" style="flex-shrink:0;padding:5px 10px" onclick="event.stopPropagation();speak('${plain}')">🔊</button></div><div class="s-tr"><div class="s-rom">${s.rom}</div><div class="s-en">${s.en}</div><div class="s-bn">${s.bn}</div><div class="s-note">💡 ${s.note}</div></div></div>`;
   }).join("");
 }
 function showTip(e, el, si, wi) {
